@@ -4,7 +4,7 @@
 // scene.fog — assim o plano de jogo (iluminado) se destaca claramente.
 import {
   Color3, Color4, Constants, InstancedMesh, Matrix, Mesh, MeshBuilder, Quaternion, Scene, StandardMaterial, Vector3,
-} from '@babylonjs/core';
+} from '../babylon';
 import type { LevelData } from '../../sim/types';
 import type { Quality } from '../contracts';
 import { THEMES, type LayerDef, type ThemeDef } from './themes';

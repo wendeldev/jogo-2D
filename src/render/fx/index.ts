@@ -7,7 +7,7 @@
 //  - texturas 100% procedurais (DynamicTexture) criadas uma vez e compartilhadas;
 //  - orçamento de partículas/quads por qualidade (baixa ≈ 40% de média);
 //  - em 'alta': GlowLayer leve (só nos quads aditivos deste sistema) + 1 luz pontual para clarões.
-import type { Scene } from '@babylonjs/core';
+import type { Scene } from '../babylon';
 import type { FxSystem, Quality } from '../contracts';
 import { FxCtx } from './ctx';
 import { runRecipe } from './effects';

@@ -14,7 +14,7 @@ mkdirSync(OUT, { recursive: true });
 let server = null;
 let BASE = process.env.BASE_URL;
 if (!BASE) {
-  server = spawn('npx', ['vite', 'preview', '--port', '4319', '--strictPort'], { stdio: 'pipe' });
+  server = spawn('npx', ['vite', 'preview', '--port', '4319', '--strictPort'], { stdio: 'pipe', detached: true });
   await new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('preview não iniciou')), 20000);
     server.stdout.on('data', (d) => { if (String(d).includes('4319')) { clearTimeout(t); res(); } });
@@ -133,7 +133,7 @@ try {
   ok('execução sem exceções', false, String(e?.stack ?? e));
 } finally {
   await browser.close();
-  server?.kill();
+  if (server) { try { process.kill(-server.pid); } catch { server.kill(); } }
 }
 const fails = results.filter((r) => !r.ok);
 console.log(`\n${results.length - fails.length}/${results.length} verificações passaram`);

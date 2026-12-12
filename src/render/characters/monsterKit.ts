@@ -1,6 +1,6 @@
 // Utilidades compartilhadas pelos construtores de monstros: contexto de animação, curvas de
 // ataque e um esqueleto bípede genérico (esqueletos, zumbis, golens, cavaleiros, brutos...).
-import type { Mesh, StandardMaterial, TransformNode } from '@babylonjs/core';
+import type { Mesh, StandardMaterial, TransformNode } from '../babylon';
 import type { EnemyDef } from '../../sim/types';
 import type { PoseInput } from '../contracts';
 import { Kit, clamp, easeOut, lerp, seg, smooth } from './kit';

@@ -3,7 +3,7 @@
 // Tudo que é estático vira UM mesh por material (geometria acumulada em Geo).
 import {
   Color3, Color4, Matrix, Mesh, MeshBuilder, Quaternion, Scene, StandardMaterial, Vector3, type AbstractMesh,
-} from '@babylonjs/core';
+} from '../babylon';
 import type { LevelData, Solid } from '../../sim/types';
 import type { Quality } from '../contracts';
 import type { ThemeDef } from './themes';

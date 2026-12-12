@@ -18,7 +18,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 let server = null; let BASE = process.env.BASE_URL;
 if (!BASE) {
-  server = spawn('npx', ['vite', 'preview', '--port', '4320', '--strictPort', '--bypass-lock', ...(process.env.DIST ? ['--outDir', process.env.DIST] : [])], { stdio: 'pipe' });
+  server = spawn('npx', ['vite', 'preview', '--port', '4320', '--strictPort', '--bypass-lock', ...(process.env.DIST ? ['--outDir', process.env.DIST] : [])], { stdio: 'pipe', detached: true });
   await new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('preview não iniciou')), 20000);
     server.stdout.on('data', (d) => { if (String(d).includes('4320')) { clearTimeout(t); res(); } });
@@ -91,7 +91,7 @@ async function run() {
       console.log(JSON.stringify(rows.at(-1)));
       await ctx.close();
     }
-  } finally { await browser.close(); server?.kill(); }
+  } finally { await browser.close(); if (server) { try { process.kill(-server.pid); } catch { server.kill(); } } }
   return rows;
 }
 

@@ -1,5 +1,5 @@
 // Tipos internos compartilhados entre o rig humanoide e os construtores de equipamento.
-import type { Mesh, TransformNode } from '@babylonjs/core';
+import type { Mesh, TransformNode } from '../babylon';
 import type { WeaponType } from '../../sim/types';
 
 /** Ossos (TransformNodes) do humanoide. Frente local = +z, direita = +x, cima = +y. */

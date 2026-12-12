@@ -1,7 +1,7 @@
 // Wrapper comum dos monstros: escala pela hitbox, virar (3/4), telegraph (tremor + brilho),
 // fases de chefe, elite (maior + aura), piscar de dano, morte (tombar ou dissolver).
-import { Color3 } from '@babylonjs/core';
-import type { AbstractMesh, Mesh, Scene, StandardMaterial, TransformNode } from '@babylonjs/core';
+import { Color3 } from '../babylon';
+import type { AbstractMesh, Mesh, Scene, StandardMaterial, TransformNode } from '../babylon';
 import type { EnemyDef } from '../../sim/types';
 import type { CreateMonster, MonsterRig } from '../contracts';
 import { Kit, PI, clamp, col, dampK, lerp, ownMat, seg, smooth } from './kit';

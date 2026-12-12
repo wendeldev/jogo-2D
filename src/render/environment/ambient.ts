@@ -1,5 +1,5 @@
 // Partículas ambientais por tema (contagem limitada pela qualidade) que acompanham a câmera.
-import { Color4, ParticleSystem, Scene, Vector3, type Texture } from '@babylonjs/core';
+import { Color4, ParticleSystem, Scene, Vector3, type Texture } from '../babylon';
 import type { Quality } from '../contracts';
 import type { ParticleKind, ThemeDef } from './themes';
 import { leafTexture, streakTexture } from './textures';

@@ -2,7 +2,7 @@
 // névoa e partículas ambientais de uma fase, e devolve o EnvironmentHandle.
 import {
   Color3, Color4, DirectionalLight, HemisphericLight, PointLight, Scene, ShadowGenerator, Vector3,
-} from '@babylonjs/core';
+} from '../babylon';
 import type { BuildEnvironment, EnvironmentHandle } from '../contracts';
 import { buildAmbient } from './ambient';
 import { buildBackground } from './background';

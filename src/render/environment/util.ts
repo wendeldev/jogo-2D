@@ -2,7 +2,7 @@
 // mesclada (um único Mesh por material) e criação de texturas procedurais.
 import {
   Color3, Color4, DynamicTexture, Mesh, Scene, StandardMaterial, Texture, VertexBuffer, VertexData, Matrix,
-} from '@babylonjs/core';
+} from '../babylon';
 
 // ---------------------------------------------------------------- aleatoriedade/ruído
 

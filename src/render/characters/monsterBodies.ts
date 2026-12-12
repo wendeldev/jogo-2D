@@ -1,8 +1,8 @@
 // Construtores de corpo de cada tipo de monstro (def.look.body).
 // Frente local = +z, cima = +y, pés em y = 0. As medidas nominais (h/w) são usadas pelo wrapper
 // para escalar o modelo até a hitbox do inimigo.
-import { Vector3 } from '@babylonjs/core';
-import type { Mesh, TransformNode } from '@babylonjs/core';
+import { Vector3 } from '../babylon';
+import type { Mesh, TransformNode } from '../babylon';
 import { PI, col, dyn, lerp, shade } from './kit';
 import { animBiped, bipedLimbs, makeBiped, waveChain } from './monsterKit';
 import type { AnimCtx, BuildArgs, MonsterBuild } from './monsterKit';

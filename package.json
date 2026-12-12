@@ -10,7 +10,8 @@
     "preview": "vite preview --host --port 4173",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "e2e": "node tests/e2e/smoke.mjs"
+    "e2e": "node tests/e2e/smoke.mjs",
+    "bench": "node tests/e2e/bench.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^9.39.0"

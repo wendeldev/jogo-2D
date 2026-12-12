@@ -1,6 +1,6 @@
 // Visuais persistentes de projéteis (PROJECTILE_VISUALS).
 // Cada projétil é composto por alguns quads do pool (cabeça) + um emissor de rastro.
-import type { Texture } from '@babylonjs/core';
+import type { Texture } from '../babylon';
 import type { FxCtx } from './ctx';
 import { rand, TAU } from './ctx';
 import { rgb, whiten } from './pool';

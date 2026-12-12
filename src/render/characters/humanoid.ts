@@ -3,8 +3,8 @@
 // ombros → cotovelos → mãos → grip} e {quadris → joelhos → tornozelos}.
 // Toda a animação é procedural: cada estado gera uma pose-alvo (ângulos), que é perseguida com
 // amortecimento exponencial para transições suaves.
-import { Color3 } from '@babylonjs/core';
-import type { AbstractMesh, Mesh, Scene, StandardMaterial, TransformNode } from '@babylonjs/core';
+import { Color3 } from '../babylon';
+import type { AbstractMesh, Mesh, Scene, StandardMaterial, TransformNode } from '../babylon';
 import type { Appearance, ClassId, EquipSlot, WeaponType } from '../../sim/types';
 import type { CreateHumanoid, HumanoidLook, HumanoidRig, PoseInput } from '../contracts';
 import { Kit, PI, clamp, col, dampK, dyn, easeOut, lerp, ownMat, seg, shade, smooth } from './kit';

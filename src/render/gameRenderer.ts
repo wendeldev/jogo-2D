@@ -1,4 +1,4 @@
-import { Engine, Scene, UniversalCamera, Vector3, Matrix, MeshBuilder, StandardMaterial, Color3, Mesh, type AbstractMesh, TransformNode } from '@babylonjs/core';
+import { Engine, Scene, UniversalCamera, Vector3, Matrix, MeshBuilder, StandardMaterial, Color3, Mesh, type AbstractMesh, TransformNode } from './babylon';
 import type { Game } from '../sim/game';
 import type { Enemy } from '../sim/actor';
 import type { Actor } from '../sim/actor';
@@ -35,12 +35,25 @@ export class GameRenderer {
   private game: Game;
   private unsub: () => void;
   private brokenQueue: number[] = [];
+  private camTarget = new Vector3();
+  /** Resolução adaptativa: nível base (qualidade escolhida) e nível atual de hardware scaling. */
+  private baseScale = 1; private curScale = 1;
+  private perfAcc = 0; private perfFrames = 0; private perfGood = 0;
+  /** Desativa a resolução adaptativa (benchmarks/testes). */
+  adaptive = true;
+  /** true enquanto o contexto WebGL estiver perdido (o jogo deve pausar). */
+  contextLost = false;
 
   constructor(canvas: HTMLCanvasElement, game: Game, quality: Quality) {
     this.game = game; this.quality = quality;
     this.engine = new Engine(canvas, quality !== 'baixa', { stencil: true, preserveDrawingBuffer: false, powerPreference: 'high-performance', doNotHandleContextLost: false }, false);
     const dpr = Math.min(window.devicePixelRatio || 1, quality === 'alta' ? 2 : quality === 'media' ? 1.5 : 1);
-    this.engine.setHardwareScalingLevel(1 / dpr);
+    this.baseScale = this.curScale = 1 / dpr;
+    this.engine.setHardwareScalingLevel(this.curScale);
+    // Android: o sistema pode descartar o contexto WebGL (app em segundo plano, pouca memória).
+    // A Babylon recria os recursos sozinha; aqui só sinalizamos para o jogo pausar.
+    this.engine.onContextLostObservable.add(() => { this.contextLost = true; });
+    this.engine.onContextRestoredObservable.add(() => { this.contextLost = false; this.engine.resize(); });
     this.scene = new Scene(this.engine);
     this.scene.skipPointerMovePicking = true;
     this.scene.autoClear = true;
@@ -200,7 +213,28 @@ export class GameRenderer {
     env.update(dt, this.camera.position.x, this.camera.position.y);
     this.fx.update(dt);
     this.scene.render();
+    this.adaptResolution(dt);
   }
+
+  /**
+   * Resolução adaptativa: mede o tempo médio de quadro a cada ~2 s. Abaixo de ~45 FPS reduz a
+   * resolução interna em passos de 15% (até 55% da base); acima de ~57 FPS sustentado por 3 janelas
+   * volta gradualmente para a resolução escolhida na qualidade.
+   */
+  private adaptResolution(dt: number): void {
+    if (!this.adaptive || dt <= 0) return;
+    this.perfAcc += this.engine.getDeltaTime(); this.perfFrames++;
+    if (this.perfAcc < 2000) return;
+    const avg = this.perfAcc / this.perfFrames; this.perfAcc = 0; this.perfFrames = 0;
+    const max = this.baseScale / 0.55;
+    if (avg > 22 && this.curScale < max) { this.curScale = Math.min(max, this.curScale * 1.15); this.perfGood = 0; this.engine.setHardwareScalingLevel(this.curScale); }
+    else if (avg < 17.5 && this.curScale > this.baseScale) {
+      if (++this.perfGood >= 3) { this.perfGood = 0; this.curScale = Math.max(this.baseScale, this.curScale / 1.15); this.engine.setHardwareScalingLevel(this.curScale); }
+    } else this.perfGood = 0;
+  }
+
+  /** Escala de resolução atual relativa à escolhida (1 = cheia). */
+  get resolutionFactor(): number { return this.baseScale / this.curScale; }
 
   private updateCamera(dt: number): void {
     const w = this.game.world; const p = w.player.body; const lv = w.level;
@@ -219,7 +253,8 @@ export class GameRenderer {
     let sx = 0, sy = 0;
     if (this.shakeT > 0) { this.shakeT -= dt; const s = this.shakePow * Math.min(1, this.shakeT * 4); sx = (Math.random() - 0.5) * s; sy = (Math.random() - 0.5) * s; }
     this.camera.position.set(this.camX + sx, this.camY + 3.4 + sy, -dist);
-    this.camera.setTarget(new Vector3(this.camX + sx * 0.5, this.camY + 2.1 + sy * 0.5, 0));
+    this.camTarget.set(this.camX + sx * 0.5, this.camY + 2.1 + sy * 0.5, 0);
+    this.camera.setTarget(this.camTarget);
   }
 
   /** Converte coordenada do mundo em pixels CSS da tela (para números de dano e rótulos). */

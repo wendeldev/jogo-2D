@@ -12,8 +12,8 @@ import {
   TransformNode,
   Vector3,
   VertexData,
-} from '@babylonjs/core';
-import type { AbstractMesh, Scene } from '@babylonjs/core';
+} from '../babylon';
+import type { AbstractMesh, Scene } from '../babylon';
 
 // ---------------------------------------------------------------- cores
 

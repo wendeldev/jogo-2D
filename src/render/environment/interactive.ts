@@ -1,7 +1,7 @@
 // Portais (anel brilhante + disco giratório + partículas) e baús (tampa que abre).
 import {
   Color3, Color4, Matrix, Mesh, MeshBuilder, ParticleSystem, Quaternion, Scene, TransformNode, Vector3, type InstancedMesh, type Texture,
-} from '@babylonjs/core';
+} from '../babylon';
 import type { LevelData, Portal } from '../../sim/types';
 import type { Quality } from '../contracts';
 import type { ThemeDef } from './themes';

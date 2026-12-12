@@ -3,7 +3,7 @@
 // thin instances (1 draw call por tipo/variante), com tinta por instância.
 import {
   Color3, Matrix, Mesh, MeshBuilder, Quaternion, Scene, StandardMaterial, Vector3,
-} from '@babylonjs/core';
+} from '../babylon';
 import type { DecorItem, LevelData } from '../../sim/types';
 import type { Quality } from '../contracts';
 import type { ThemeDef } from './themes';

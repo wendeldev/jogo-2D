@@ -2,8 +2,8 @@
 // Todas são criadas UMA vez por sistema de efeitos e compartilhadas por todos os
 // slots do pool. Desenhos em branco/escala de cinza: a cor final vem do material
 // (emissiveColor * textura) ou da cor do sprite.
-import { DynamicTexture, Texture } from '@babylonjs/core';
-import type { Scene } from '@babylonjs/core';
+import { DynamicTexture, Texture } from '../babylon';
+import type { Scene } from '../babylon';
 
 type Ctx = CanvasRenderingContext2D;
 

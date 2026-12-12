@@ -1,6 +1,6 @@
 // Texturas procedurais (canvas → DynamicTexture). Todas são "tileáveis" e pequenas
 // (≤ 256px) para economizar memória de vídeo em celulares.
-import type { DynamicTexture, Scene } from '@babylonjs/core';
+import type { DynamicTexture, Scene } from '../babylon';
 import type { ThemeDef } from './themes';
 import { Rand, canvasTex, speckle, type Ctx } from './util';
 

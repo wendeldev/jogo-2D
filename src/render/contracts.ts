@@ -5,7 +5,7 @@
 //   - 1 unidade = 1 metro. O jogador mede ~1.8 de altura. Pés em y = posição do ator.
 //   - A câmera é de perspectiva, olha para +z a partir de z ≈ -22, com leve inclinação.
 import type { ActorState, Appearance, ClassId, EquipSlot, LevelData, WeaponType, EnemyDef, NpcDef } from '../sim/types';
-import type { Scene, TransformNode, AbstractMesh, ShadowGenerator } from '@babylonjs/core';
+import type { Scene, TransformNode, AbstractMesh, ShadowGenerator } from './babylon';
 
 export type Quality = 'baixa' | 'media' | 'alta';
 

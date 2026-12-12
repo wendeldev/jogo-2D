@@ -1,7 +1,7 @@
 // Pools de partículas (sprites) e de quads (malhas planas com material próprio).
 // Nada é criado/destruído durante o jogo: tudo é alocado na criação e reciclado.
-import { Color3, Color4, Constants, Mesh, MeshBuilder, Sprite, SpriteManager, StandardMaterial } from '@babylonjs/core';
-import type { Scene, Texture } from '@babylonjs/core';
+import { Color3, Color4, Constants, Mesh, MeshBuilder, Sprite, SpriteManager, StandardMaterial } from '../babylon';
+import type { Scene, Texture } from '../babylon';
 import { ATLAS_CELL } from './textures';
 
 // ------------------------------------------------------------ cores

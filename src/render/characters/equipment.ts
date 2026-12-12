@@ -5,8 +5,8 @@
 //   - cajado: haste ao longo de +y (topo = +y)
 //   - adagas: lâmina ao longo de -y (prolongamento do braço)
 //   - arco:   (mão esquerda) braços ao longo de ±z, corda do lado +y, barriga do arco em 0
-import { Vector3 } from '@babylonjs/core';
-import type { Mesh, TransformNode } from '@babylonjs/core';
+import { Vector3 } from '../babylon';
+import type { Mesh, TransformNode } from '../babylon';
 import type { Appearance, EquipSlot } from '../../sim/types';
 import { Kit, PI, arcPath, dyn, shade, stretchBetween } from './kit';
 import type { PartOpts } from './kit';

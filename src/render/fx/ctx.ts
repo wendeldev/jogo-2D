@@ -1,6 +1,6 @@
 // Contexto compartilhado pelos efeitos: pools, texturas, agenda e utilidades de emissão.
-import { Color3, GlowLayer, PointLight, Vector3 } from '@babylonjs/core';
-import type { Scene } from '@babylonjs/core';
+import { Color3, GlowLayer, PointLight, Vector3 } from '../babylon';
+import type { Scene } from '../babylon';
 import type { Quality } from '../contracts';
 import { emitDefaults, ParticlePool, QuadPool } from './pool';
 import type { Emit, Quad, QuadSpec, RGB } from './pool';

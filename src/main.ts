@@ -115,6 +115,7 @@ function startGame(d: ReturnType<typeof newPlayerData>): void {
 function createRenderer(q: Quality): void {
   renderer?.dispose();
   renderer = new GameRenderer(canvas, game!, q);
+  if (new URLSearchParams(location.search).has('auto')) renderer.adaptive = false; // testes/benchmark medem a resolução fixa
   (window as unknown as { __renderer: GameRenderer }).__renderer = renderer;
 }
 
@@ -147,12 +148,14 @@ input.onMenuKey = (k) => {
 
 // laço com passo fixo de simulação (60 Hz) e renderização variável
 const STEP = 1 / 60;
-let last = performance.now(); let acc = 0; let fpsT = 0; let frames = 0; let autosave = 0;
+let last = performance.now(); let acc = 0; let fpsT = 0; let frames = 0; let autosave = 0; let lostSaved = false;
 function frame(now: number): void {
   requestAnimationFrame(frame);
   if (!running || !game || !renderer || !hud) return;
   let dt = (now - last) / 1000; last = now;
   if (dt > 0.25) dt = 0.25;
+  if (renderer.contextLost) { if (!lostSaved) { game.save(); lostSaved = true; } return; }
+  lostSaved = false;
   const menuOpen = menus?.isOpen() ?? false;
   game.paused = menuOpen;
   input.enabled = !menuOpen;
@@ -172,7 +175,7 @@ function frame(now: number): void {
   menus?.update(dt);
   autosave += dt; if (autosave > 30) { autosave = 0; game.save(); }
   frames++; fpsT += dt;
-  if (fpsT > 0.5) { fpsEl.textContent = `${Math.round(frames / fpsT)} FPS · ${renderer.quality}`; frames = 0; fpsT = 0; }
+  if (fpsT > 0.5) { fpsEl.textContent = `${Math.round(frames / fpsT)} FPS · ${renderer.quality} · ${Math.round(renderer.resolutionFactor * 100)}%`; frames = 0; fpsT = 0; }
 }
 requestAnimationFrame(frame);
 
