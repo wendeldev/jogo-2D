@@ -8,16 +8,23 @@ ou empacotada como APK com [Capacitor](https://capacitorjs.com/).
 2. Abra no Chrome do Android em paisagem. "Adicionar à tela inicial" instala como PWA
    (`public/manifest.webmanifest`, orientação `landscape`).
 
-## Gerar APK com Capacitor (não executado neste ambiente: requer Android SDK/Android Studio)
+## APK automático pelo GitHub (recomendado)
+O workflow `.github/workflows/android.yml` compila o APK a cada push:
+- **Qualquer branch**: aba *Actions* → execução "APK Android" → seção *Artifacts* → `laminas-de-kardavel-apk` (zip com o .apk).
+- **main** ou execução manual (*Actions → APK Android → Run workflow*): o APK também vai para a release
+  **apk-mais-recente** (aba *Releases*), com link direto para baixar no celular.
+
+Para instalar: abra o .apk no celular e permita "instalar apps desconhecidos" para o navegador/gerenciador de arquivos.
+O APK é de depuração (assinado com chave de debug); para publicar na Play Store será preciso uma chave de release.
+
+## Gerar APK localmente (opcional)
+Requer Android Studio (traz SDK e JDK 21) e Node 24+ (exigência do Capacitor 9).
 ```bash
-npm i @capacitor/core @capacitor/cli @capacitor/android
-npm run build
-npx cap add android        # usa capacitor.config.json (appId com.kardavel.laminas, webDir dist)
-npx cap sync android
-npx cap open android       # compilar/assinar no Android Studio
+npm ci
+npm run android:sync   # build web + cap sync android
+npm run android:open   # abre no Android Studio → Run ▶ ou Build → Build APK(s)
 ```
-Recomendado no `AndroidManifest.xml` gerado: `android:screenOrientation="sensorLandscape"` e
-`android:hardwareAccelerated="true"` na Activity.
+O projeto nativo está em `android/` (orientação `sensorLandscape` já configurada no AndroidManifest).
 
 ## Controles touch
 - Metade esquerda da tela: joystick dinâmico (aparece onde o dedo toca).
@@ -31,5 +38,5 @@ Recomendado no `AndroidManifest.xml` gerado: `android:screenOrientation="sensorL
 - Qualidade (Baixa/Média/Alta) em Configurações. Baixa: sem antialiasing, resolução 1×, ~40% das partículas da Média. Média: até 1,5× de densidade de pixels. Alta: até 2×, sombras, luzes pontuais e brilho (glow).
 
 ## Não testado
-Não houve teste em aparelho Android real nem geração de APK neste ambiente. Os testes de toque
+Não houve teste em aparelho Android real. Os testes de toque
 foram feitos no Chromium com emulação de toque (844×390). Ver `docs/STATUS.md`.

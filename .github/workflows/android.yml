@@ -1,0 +1,76 @@
+# Compila o APK Android (Capacitor) a cada push e em execução manual.
+# - Todo push: o APK fica como "artifact" na página da execução (Actions → execução → Artifacts).
+# - Push na main ou execução manual: o APK também é publicado na release "apk-mais-recente",
+#   com link direto para baixar no celular.
+name: APK Android
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes unitários
+        run: npm test
+
+      - name: Build web
+        run: npm run build
+
+      - name: Sincronizar com o projeto Android
+        run: npx cap sync android
+
+      - name: Compilar APK (debug, instalável)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Nomear APK
+        run: |
+          mkdir -p saida
+          cp android/app/build/outputs/apk/debug/app-debug.apk "saida/laminas-de-kardavel-${GITHUB_SHA::7}.apk"
+          ls -la saida
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laminas-de-kardavel-apk
+          path: saida/*.apk
+          retention-days: 30
+
+      - name: Publicar na release "apk-mais-recente"
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-mais-recente --yes --cleanup-tag || true
+          gh release create apk-mais-recente saida/*.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "APK mais recente (${GITHUB_REF_NAME} @ ${GITHUB_SHA::7})" \
+            --notes "Compilado automaticamente pelo workflow APK Android. Para instalar: baixe o .apk no celular e permita instalar de fontes desconhecidas."
