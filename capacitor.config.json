@@ -1,0 +1,6 @@
+{
+  "appId": "com.kardavel.laminas",
+  "appName": "Lâminas de Kardavel",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false, "backgroundColor": "#0d0f1a" }
+}

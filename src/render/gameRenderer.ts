@@ -28,7 +28,9 @@ export class GameRenderer {
   private enemyRigs = new Map<number, MonsterRig>();
   private npcRigs: { rig: HumanoidRig; x: number; y: number; facing: 1 | -1; t: number }[] = [];
   private projViews = new Map<number, ProjView>();
-  private pickupMeshes = new Map<number, Mesh>();
+  private pickupMeshes = new Map<number, AbstractMesh>();
+  /** Protótipos de saco de saque por raridade (instâncias compartilham material → 1 draw call por raridade). */
+  private bagByRarity = new Map<string, Mesh>();
   private coinProto: Mesh; private bagProto: Mesh;
   private worldUid = -1;
   private camX = 0; private camY = 0; private shakeT = 0; private shakePow = 0;
@@ -63,7 +65,7 @@ export class GameRenderer {
     this.fx = createFx(this.scene, quality);
     // protótipos de coleta (instanciados)
     const coinMat = new StandardMaterial('coinMat', this.scene); coinMat.diffuseColor = new Color3(1, 0.8, 0.2); coinMat.emissiveColor = new Color3(0.6, 0.45, 0.05); coinMat.specularColor = new Color3(1, 1, 0.6);
-    this.coinProto = MeshBuilder.CreateCylinder('coin', { diameter: 0.32, height: 0.06, tessellation: 10 }, this.scene); this.coinProto.material = coinMat; this.coinProto.rotation.x = Math.PI / 2; this.coinProto.setEnabled(false);
+    this.coinProto = MeshBuilder.CreateCylinder('coin', { diameter: 0.32, height: 0.06, tessellation: 10 }, this.scene); this.coinProto.material = coinMat; this.coinProto.position.y = -1e4; // fonte das instâncias: fica ativa, porém fora da câmera
     const bagMat = new StandardMaterial('bagMat', this.scene); bagMat.diffuseColor = new Color3(0.6, 0.45, 0.3); bagMat.specularColor = Color3.Black();
     this.bagProto = MeshBuilder.CreatePolyhedron('bag', { type: 1, size: 0.22 }, this.scene); this.bagProto.material = bagMat; this.bagProto.setEnabled(false);
     this.unsub = game.events.on((e) => this.onEvent(e));
@@ -196,18 +198,14 @@ export class GameRenderer {
       livePk.add(pk.id);
       let m = this.pickupMeshes.get(pk.id);
       if (!m) {
-        if (pk.kind === 'gold') m = this.coinProto.clone('c' + pk.id) as Mesh;
-        else {
-          m = this.bagProto.clone('b' + pk.id) as Mesh;
-          const col = Color3.FromHexString(RARITY_INFO[(pk.rarity ?? 'comum') as keyof typeof RARITY_INFO]?.color ?? '#dddddd');
-          const mat = new StandardMaterial('bm' + pk.id, this.scene); mat.diffuseColor = col; mat.emissiveColor = col.scale(0.6); mat.specularColor = Color3.Black(); m.material = mat;
-        }
+        if (pk.kind === 'gold') { m = this.coinProto.createInstance('c' + pk.id); m.rotation.x = Math.PI / 2; }
+        else m = this.bagProtoFor(pk.rarity ?? 'comum').createInstance('b' + pk.id);
         m.setEnabled(true); this.pickupMeshes.set(pk.id, m);
       }
       m.position.set(pk.x, pk.y + 0.22 + Math.sin(pk.age * 4 + pk.id) * 0.06, 0);
       m.rotation.y += dt * 3;
     }
-    for (const [id, m] of this.pickupMeshes) if (!livePk.has(id)) { if (m.material && m.material.name.startsWith('bm')) m.material.dispose(); m.dispose(); this.pickupMeshes.delete(id); }
+    for (const [id, m] of this.pickupMeshes) if (!livePk.has(id)) { m.dispose(); this.pickupMeshes.delete(id); }
 
     this.updateCamera(dt);
     env.update(dt, this.camera.position.x, this.camera.position.y);
@@ -231,6 +229,17 @@ export class GameRenderer {
     else if (avg < 17.5 && this.curScale > this.baseScale) {
       if (++this.perfGood >= 3) { this.perfGood = 0; this.curScale = Math.max(this.baseScale, this.curScale / 1.15); this.engine.setHardwareScalingLevel(this.curScale); }
     } else this.perfGood = 0;
+  }
+
+  private bagProtoFor(rarity: string): Mesh {
+    let proto = this.bagByRarity.get(rarity);
+    if (!proto) {
+      const col = Color3.FromHexString(RARITY_INFO[rarity as keyof typeof RARITY_INFO]?.color ?? '#dddddd');
+      const mat = new StandardMaterial('bm_' + rarity, this.scene); mat.diffuseColor = col; mat.emissiveColor = col.scale(0.6); mat.specularColor = Color3.Black();
+      proto = this.bagProto.clone('bag_' + rarity) as Mesh; proto.material = mat; proto.setEnabled(true); proto.position.y = -1e4;
+      this.bagByRarity.set(rarity, proto);
+    }
+    return proto;
   }
 
   /** Escala de resolução atual relativa à escolhida (1 = cheia). */
