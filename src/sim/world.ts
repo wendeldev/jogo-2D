@@ -74,6 +74,7 @@ export function enemyStats(def: EnemyDef, elite: boolean): Stats {
  * O jogador é controlado por PlayerController (player.ts), criado pelo Game.
  */
 export class World {
+  readonly uid = nextUid();
   level: LevelData;
   grid: SolidGrid;
   rng: Rng;
