@@ -1,0 +1,10 @@
+{
+  "name": "Lâminas de Kardavel",
+  "short_name": "Kardavel",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0c0f18",
+  "theme_color": "#0c0f18",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

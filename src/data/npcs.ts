@@ -1,0 +1,25 @@
+import type { NpcDef } from '../sim/types';
+
+export const NPCS: Record<string, NpcDef> = {
+  bruno: { id: 'bruno', name: 'Bruno Malho', role: 'ferreiro', shop: 'ferreiro',
+    look: { cloth: '#5a3a2a', hair: '#2a1a10', skin: '#c08860', hat: 'avental' },
+    greeting: ['A forja nunca esfria. O que precisa?', 'Traga minério e eu deixo esse aço cantando.'] },
+  ilsa: { id: 'ilsa', name: 'Ilsa Ventura', role: 'mercadora', shop: 'mercadora',
+    look: { cloth: '#8a3a6a', hair: '#e0a040', skin: '#e8c0a0', hat: 'lenco' },
+    greeting: ['Tônicos frescos, pergaminhos e bugigangas úteis!', 'Preço justo para quem protege a vila.'] },
+  oriana: { id: 'oriana', name: 'Anciã Oriana', role: 'historia',
+    look: { cloth: '#3a4a6a', hair: '#e8e8e8', skin: '#d8b090', hat: 'capuz' },
+    greeting: ['As raízes sussurram, jovem. E não gostam do que ouvem.', 'Pedraluz resiste enquanto houver quem lute.'] },
+  tavin: { id: 'tavin', name: 'Mestre Tavin', role: 'mestre',
+    look: { cloth: '#4a6a3a', hair: '#6a6a6a', skin: '#b88a6a' },
+    greeting: ['Disciplina vence talento. Mostre-me o que aprendeu.', 'Cada cicatriz é uma lição. Redistribuir pontos custa ouro, mas vale.'] },
+  doran: { id: 'doran', name: 'Capitão Doran', role: 'guarda',
+    look: { cloth: '#6a6a7a', hair: '#3a2a1a', skin: '#c89070', hat: 'elmo' },
+    greeting: ['Os portões ficam abertos enquanto eu respirar.', 'Relatos de mortos andando nas catacumbas... cuidado lá embaixo.'] },
+  lia: { id: 'lia', name: 'Lia', role: 'aldeao',
+    look: { cloth: '#c08040', hair: '#8a3020', skin: '#f0c8a0' },
+    greeting: ['Você viu meu gato? Ele sumiu perto do bosque!', 'Dizem que há passagens secretas nas ruínas...'] },
+  sael: { id: 'sael', name: 'Sael, o Errante', role: 'historia',
+    look: { cloth: '#2a2a3a', hair: '#c0c0d0', skin: '#a07858', hat: 'capuz' },
+    greeting: ['Eu vi o céu se abrir uma vez. Não quero ver de novo.'] },
+};
