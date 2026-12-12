@@ -1,0 +1,107 @@
+import type { SkillDef } from '../sim/types';
+
+/**
+ * Árvores de habilidade. Cada classe: 4 ativas, 3 passivas e 1 definitiva.
+ * `tier` define a linha da árvore; `requires` cria dependências; `reqLevel` o nível mínimo.
+ * Efeitos são interpretados genericamente por sim/skills.ts, então novas habilidades
+ * podem ser criadas só com dados.
+ */
+const S: SkillDef[] = [
+  // ---------------- GUERREIRO ----------------
+  { id: 'g_investida', classId: 'guerreiro', name: 'Investida Férrea', icon: '⇶', type: 'ativa', tier: 0, maxRank: 5, reqLevel: 1,
+    desc: 'Avança com o escudo, atravessando inimigos e derrubando-os.', cost: 15, cooldown: 5, castTime: 0.35, scaling: 'atk', rankBonus: 0.25, sfx: 'dash',
+    effects: [{ kind: 'dash', distance: 6, time: 0.3, mult: 1.4, iframes: true }] },
+  { id: 'g_giro', classId: 'guerreiro', name: 'Redemoinho de Aço', icon: '✺', type: 'ativa', tier: 1, maxRank: 5, reqLevel: 3, requires: ['g_investida'],
+    desc: 'Gira a espada atingindo todos ao redor várias vezes.', cost: 25, cooldown: 7, castTime: 0.9, scaling: 'atk', rankBonus: 0.15, sfx: 'whirl',
+    effects: [{ kind: 'aoe', radius: 2.6, mult: 0.6, hits: 4, interval: 0.2, visual: 'giro', kb: 3 }] },
+  { id: 'g_brado', classId: 'guerreiro', name: 'Brado de Guerra', icon: '♜', type: 'ativa', tier: 1, maxRank: 5, reqLevel: 4,
+    desc: 'Grito que aumenta o ataque e a defesa temporariamente.', cost: 10, cooldown: 18, castTime: 0.5, scaling: 'atk', rankBonus: 0.05, sfx: 'shout',
+    effects: [{ kind: 'buff', status: 'furia', time: 10, power: 0.25 }, { kind: 'buff', status: 'fortificado', time: 10, power: 0.3 }] },
+  { id: 'g_terremoto', classId: 'guerreiro', name: 'Golpe Sísmico', icon: '⛰', type: 'ativa', tier: 2, maxRank: 5, reqLevel: 8, requires: ['g_giro'],
+    desc: 'Crava a espada no chão gerando ondas de choque que atordoam.', cost: 35, cooldown: 10, castTime: 0.6, scaling: 'atk', rankBonus: 0.3, sfx: 'quake',
+    effects: [{ kind: 'aoe', radius: 4.2, mult: 2.2, ox: 1.5, visual: 'tremor', kb: 6, status: { id: 'atordoado', time: 1.2, power: 0, chance: 0.8 } }] },
+  { id: 'g_couraca', classId: 'guerreiro', name: 'Couraça Viva', icon: '⛨', type: 'passiva', tier: 0, maxRank: 5, reqLevel: 2,
+    desc: 'Aumenta defesa e vida máxima.', cost: 0, cooldown: 0, castTime: 0, scaling: 'atk', rankBonus: 0, sfx: '', effects: [], passive: { defPct: 0.06, maxHpPct: 0.04 } },
+  { id: 'g_sede', classId: 'guerreiro', name: 'Sede de Batalha', icon: '♥', type: 'passiva', tier: 2, maxRank: 5, reqLevel: 6,
+    desc: 'Rouba vida com cada golpe.', cost: 0, cooldown: 0, castTime: 0, scaling: 'atk', rankBonus: 0, sfx: '', effects: [], passive: { lifesteal: 0.02, atkPct: 0.03 } },
+  { id: 'g_bastiao', classId: 'guerreiro', name: 'Bastião', icon: '▣', type: 'passiva', tier: 3, maxRank: 3, reqLevel: 12, requires: ['g_couraca'],
+    desc: 'Resistência a todos os elementos.', cost: 0, cooldown: 0, castTime: 0, scaling: 'atk', rankBonus: 0, sfx: '', effects: [],
+    passive: { resist: { fogo: 0.06, gelo: 0.06, raio: 0.06, sombra: 0.06, veneno: 0.06, sagrado: 0.06 } } },
+  { id: 'g_julgamento', classId: 'guerreiro', name: 'Julgamento do Titã', icon: '⚔', type: 'definitiva', tier: 3, maxRank: 3, reqLevel: 15, requires: ['g_terremoto'],
+    desc: 'Salta e despenca com uma lâmina de luz colossal sobre a área.', cost: 80, cooldown: 45, castTime: 1.1, scaling: 'atk', rankBonus: 0.5, sfx: 'ultimate',
+    effects: [{ kind: 'aoe', radius: 6, mult: 6, ox: 2, delay: 0.5, visual: 'lamina_luz', element: 'sagrado', kb: 10, status: { id: 'atordoado', time: 2, power: 0, chance: 1 } }] },
+
+  // ---------------- MAGO ----------------
+  { id: 'm_bola_fogo', classId: 'mago', name: 'Esfera Ígnea', icon: '☄', type: 'ativa', tier: 0, maxRank: 5, reqLevel: 1,
+    desc: 'Dispara uma esfera de fogo que explode e queima.', cost: 18, cooldown: 2.5, castTime: 0.4, scaling: 'mag', rankBonus: 0.25, sfx: 'fire',
+    effects: [{ kind: 'projectile', speed: 15, mult: 1.8, visual: 'fogo', element: 'fogo', explode: 1.8, status: { id: 'queimadura', time: 3, power: 0.15, chance: 0.6 } }] },
+  { id: 'm_lanca_gelo', classId: 'mago', name: 'Lança Glacial', icon: '❄', type: 'ativa', tier: 1, maxRank: 5, reqLevel: 3, requires: ['m_bola_fogo'],
+    desc: 'Três lanças de gelo perfurantes que congelam.', cost: 26, cooldown: 6, castTime: 0.45, scaling: 'mag', rankBonus: 0.2, sfx: 'ice',
+    effects: [{ kind: 'projectile', speed: 20, mult: 1.1, count: 3, spread: 0.18, pierce: 3, visual: 'gelo', element: 'gelo', status: { id: 'congelado', time: 1.2, power: 0, chance: 0.35 } }] },
+  { id: 'm_corrente', classId: 'mago', name: 'Arco Voltaico', icon: 'ϟ', type: 'ativa', tier: 1, maxRank: 5, reqLevel: 4,
+    desc: 'Descarga elétrica contínua à frente.', cost: 30, cooldown: 8, castTime: 0.9, scaling: 'mag', rankBonus: 0.15, sfx: 'thunder',
+    effects: [{ kind: 'aoe', radius: 2.2, ox: 3, mult: 0.7, hits: 5, interval: 0.16, visual: 'raio', element: 'raio', status: { id: 'atordoado', time: 0.3, power: 0, chance: 0.3 } }] },
+  { id: 'm_meteoro', classId: 'mago', name: 'Queda Estelar', icon: '✶', type: 'ativa', tier: 2, maxRank: 5, reqLevel: 8, requires: ['m_lanca_gelo'],
+    desc: 'Invoca meteoros sobre a área à frente.', cost: 45, cooldown: 12, castTime: 0.7, scaling: 'mag', rankBonus: 0.25, sfx: 'meteor',
+    effects: [{ kind: 'rain', count: 6, area: 7, mult: 1.4, element: 'fogo', visual: 'meteoro', interval: 0.15, status: { id: 'queimadura', time: 3, power: 0.2, chance: 0.5 } }] },
+  { id: 'm_fluxo', classId: 'mago', name: 'Fluxo Arcano', icon: '◈', type: 'passiva', tier: 0, maxRank: 5, reqLevel: 2,
+    desc: 'Aumenta regeneração de mana e poder mágico.', cost: 0, cooldown: 0, castTime: 0, scaling: 'mag', rankBonus: 0, sfx: '', effects: [], passive: { resRegen: 1.2, magPct: 0.04 } },
+  { id: 'm_escudo_arcano', classId: 'mago', name: 'Égide Arcana', icon: '◎', type: 'ativa', tier: 2, maxRank: 5, reqLevel: 6,
+    desc: 'Cria uma barreira que absorve dano.', cost: 35, cooldown: 20, castTime: 0.3, scaling: 'mag', rankBonus: 0.2, sfx: 'shield',
+    effects: [{ kind: 'buff', status: 'barreira', time: 8, power: 1.5 }] },
+  { id: 'm_dominio', classId: 'mago', name: 'Domínio Elemental', icon: '✧', type: 'passiva', tier: 3, maxRank: 3, reqLevel: 12, requires: ['m_fluxo'],
+    desc: 'Reduz recargas e aumenta chance crítica.', cost: 0, cooldown: 0, castTime: 0, scaling: 'mag', rankBonus: 0, sfx: '', effects: [], passive: { cdr: 0.06, crit: 0.03 } },
+  { id: 'm_cataclismo', classId: 'mago', name: 'Cataclismo Rúnico', icon: '❂', type: 'definitiva', tier: 3, maxRank: 3, reqLevel: 15, requires: ['m_meteoro'],
+    desc: 'Runa colossal que detona várias vezes em toda a tela.', cost: 100, cooldown: 50, castTime: 1.3, scaling: 'mag', rankBonus: 0.5, sfx: 'ultimate',
+    effects: [{ kind: 'aoe', radius: 9, mult: 2, hits: 4, interval: 0.3, delay: 0.4, visual: 'runa', element: 'raio', kb: 4 }] },
+
+  // ---------------- ARQUEIRO ----------------
+  { id: 'a_tiro_triplo', classId: 'arqueiro', name: 'Leque de Flechas', icon: '⋔', type: 'ativa', tier: 0, maxRank: 5, reqLevel: 1,
+    desc: 'Dispara cinco flechas em leque.', cost: 15, cooldown: 3, castTime: 0.35, scaling: 'atk', rankBonus: 0.15, sfx: 'bow',
+    effects: [{ kind: 'projectile', speed: 24, mult: 0.8, count: 5, spread: 0.12, visual: 'flecha', gravity: 0.15 }] },
+  { id: 'a_flecha_perfurante', classId: 'arqueiro', name: 'Disparo Perfurante', icon: '➹', type: 'ativa', tier: 1, maxRank: 5, reqLevel: 3, requires: ['a_tiro_triplo'],
+    desc: 'Flecha carregada que atravessa tudo em linha.', cost: 25, cooldown: 6, castTime: 0.6, scaling: 'atk', rankBonus: 0.3, sfx: 'bowcharge',
+    effects: [{ kind: 'projectile', speed: 34, mult: 2.6, pierce: 99, size: 0.5, visual: 'flecha_raio', element: 'raio', kb: 6 }] },
+  { id: 'a_salto_recuo', classId: 'arqueiro', name: 'Salto do Falcão', icon: '↶', type: 'ativa', tier: 1, maxRank: 5, reqLevel: 4,
+    desc: 'Salta para trás disparando uma flecha que deixa lento.', cost: 15, cooldown: 6, castTime: 0.25, scaling: 'atk', rankBonus: 0.2, sfx: 'dash',
+    effects: [{ kind: 'dash', distance: -5, time: 0.25, iframes: true }, { kind: 'projectile', speed: 24, mult: 1.2, visual: 'flecha_gelo', element: 'gelo', status: { id: 'lentidao', time: 3, power: 0.4, chance: 1 } }] },
+  { id: 'a_chuva', classId: 'arqueiro', name: 'Chuva de Setas', icon: '⇊', type: 'ativa', tier: 2, maxRank: 5, reqLevel: 8, requires: ['a_flecha_perfurante'],
+    desc: 'Uma saraivada de flechas cai à frente.', cost: 40, cooldown: 11, castTime: 0.5, scaling: 'atk', rankBonus: 0.2, sfx: 'rain',
+    effects: [{ kind: 'rain', count: 14, area: 7, mult: 0.7, element: 'fisico', visual: 'flecha', interval: 0.06 }] },
+  { id: 'a_olho_aguia', classId: 'arqueiro', name: 'Olho de Águia', icon: '◉', type: 'passiva', tier: 0, maxRank: 5, reqLevel: 2,
+    desc: 'Aumenta chance e dano crítico.', cost: 0, cooldown: 0, castTime: 0, scaling: 'atk', rankBonus: 0, sfx: '', effects: [], passive: { crit: 0.03, critDmg: 0.08 } },
+  { id: 'a_veneno', classId: 'arqueiro', name: 'Pontas Envenenadas', icon: '☠', type: 'passiva', tier: 2, maxRank: 5, reqLevel: 6,
+    desc: 'Aumenta ataque e resistência a veneno.', cost: 0, cooldown: 0, castTime: 0, scaling: 'atk', rankBonus: 0, sfx: '', effects: [], passive: { atkPct: 0.05, resist: { veneno: 0.08 } } },
+  { id: 'a_vento', classId: 'arqueiro', name: 'Passo do Vento', icon: '≋', type: 'passiva', tier: 3, maxRank: 3, reqLevel: 12, requires: ['a_olho_aguia'],
+    desc: 'Velocidade de movimento e de ataque.', cost: 0, cooldown: 0, castTime: 0, scaling: 'atk', rankBonus: 0, sfx: '', effects: [], passive: { moveSpeedPct: 0.05, atkSpeedPct: 0.06 } },
+  { id: 'a_tempestade', classId: 'arqueiro', name: 'Tempestade de Penas', icon: '✈', type: 'definitiva', tier: 3, maxRank: 3, reqLevel: 15, requires: ['a_chuva'],
+    desc: 'Dispara uma torrente de flechas teleguiadas eletrificadas.', cost: 90, cooldown: 45, castTime: 1.2, scaling: 'atk', rankBonus: 0.4, sfx: 'ultimate',
+    effects: [{ kind: 'projectile', speed: 18, mult: 1.1, count: 16, spread: 0.6, homing: 6, visual: 'flecha_raio', element: 'raio', delayBetween: 0.05, pierce: 1 }] },
+
+  // ---------------- ASSASSINO ----------------
+  { id: 's_passo_sombrio', classId: 'assassino', name: 'Passo Sombrio', icon: '⟫', type: 'ativa', tier: 0, maxRank: 5, reqLevel: 1,
+    desc: 'Teleporta-se à frente cortando quem estiver no caminho.', cost: 20, cooldown: 3.5, castTime: 0.2, scaling: 'atk', rankBonus: 0.25, sfx: 'shadow',
+    effects: [{ kind: 'dash', distance: 7, time: 0.15, mult: 1.6, iframes: true, element: 'sombra' }] },
+  { id: 's_leque', classId: 'assassino', name: 'Leque de Lâminas', icon: '✦', type: 'ativa', tier: 1, maxRank: 5, reqLevel: 3, requires: ['s_passo_sombrio'],
+    desc: 'Arremessa adagas giratórias que causam sangramento.', cost: 25, cooldown: 5, castTime: 0.3, scaling: 'atk', rankBonus: 0.2, sfx: 'throw',
+    effects: [{ kind: 'projectile', speed: 22, mult: 0.9, count: 3, spread: 0.15, pierce: 2, visual: 'adaga', status: { id: 'sangramento', time: 4, power: 0.15, chance: 0.5 } }] },
+  { id: 's_hemorragia', classId: 'assassino', name: 'Corte Hemorrágico', icon: '✂', type: 'ativa', tier: 1, maxRank: 5, reqLevel: 4,
+    desc: 'Golpe preciso que sempre causa sangramento intenso.', cost: 20, cooldown: 6, castTime: 0.3, scaling: 'atk', rankBonus: 0.3, sfx: 'slash',
+    effects: [{ kind: 'melee', w: 2.2, h: 1.6, ox: 1, oy: 0, mult: 2.2, lunge: 3, status: { id: 'sangramento', time: 5, power: 0.3, chance: 1 } }] },
+  { id: 's_danca', classId: 'assassino', name: 'Dança das Mil Sombras', icon: '❖', type: 'ativa', tier: 2, maxRank: 5, reqLevel: 8, requires: ['s_leque'],
+    desc: 'Sequência de cortes rápidos ao redor, imune a dano.', cost: 40, cooldown: 12, castTime: 1.0, scaling: 'atk', rankBonus: 0.15, sfx: 'whirl',
+    effects: [{ kind: 'aoe', radius: 3, mult: 0.55, hits: 8, interval: 0.11, visual: 'cortes', element: 'sombra' }, { kind: 'buff', status: 'invisivel', time: 1.1, power: 1 }] },
+  { id: 's_furtividade', classId: 'assassino', name: 'Instinto Letal', icon: '◐', type: 'passiva', tier: 0, maxRank: 5, reqLevel: 2,
+    desc: 'Aumenta dano crítico e velocidade de ataque.', cost: 0, cooldown: 0, castTime: 0, scaling: 'atk', rankBonus: 0, sfx: '', effects: [], passive: { critDmg: 0.1, atkSpeedPct: 0.03 } },
+  { id: 's_letalidade', classId: 'assassino', name: 'Letalidade', icon: '☽', type: 'passiva', tier: 2, maxRank: 5, reqLevel: 6,
+    desc: 'Aumenta chance crítica e roubo de vida.', cost: 0, cooldown: 0, castTime: 0, scaling: 'atk', rankBonus: 0, sfx: '', effects: [], passive: { crit: 0.03, lifesteal: 0.01 } },
+  { id: 's_evasao', classId: 'assassino', name: 'Evasão', icon: '≈', type: 'ativa', tier: 3, maxRank: 3, reqLevel: 10, requires: ['s_furtividade'],
+    desc: 'Torna-se intangível e acelerado por alguns segundos.', cost: 30, cooldown: 22, castTime: 0.2, scaling: 'atk', rankBonus: 0.1, sfx: 'shadow',
+    effects: [{ kind: 'buff', status: 'invisivel', time: 2.5, power: 1 }, { kind: 'buff', status: 'pressa', time: 6, power: 0.35 }] },
+  { id: 's_mil_cortes', classId: 'assassino', name: 'Eclipse Carmesim', icon: '☾', type: 'definitiva', tier: 3, maxRank: 3, reqLevel: 15, requires: ['s_danca'],
+    desc: 'Desaparece e retalha todos os inimigos na tela.', cost: 90, cooldown: 40, castTime: 1.4, scaling: 'atk', rankBonus: 0.4, sfx: 'ultimate',
+    effects: [{ kind: 'buff', status: 'invisivel', time: 1.5, power: 1 }, { kind: 'aoe', radius: 10, mult: 1.2, hits: 7, interval: 0.17, delay: 0.2, visual: 'eclipse', element: 'sombra', status: { id: 'sangramento', time: 5, power: 0.3, chance: 1 } }] },
+];
+
+export const SKILLS: Record<string, SkillDef> = Object.fromEntries(S.map((s) => [s.id, s]));
+export const SKILL_LIST = S;
