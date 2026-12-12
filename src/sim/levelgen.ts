@@ -47,18 +47,20 @@ function addSolid(b: Builder, s: Omit<Solid, 'id'>): Solid {
 /** Perfil do chão: lista de segmentos [x0, x1, altura]. */
 function groundProfile(b: Builder, width: number, opts: { gaps: boolean; flatStart: number; flatEnd: number; base: number }): { x0: number; x1: number; h: number }[] {
   const segs: { x0: number; x1: number; h: number }[] = [];
-  let x = 0; let h = opts.base;
+  let x = 0; let h = opts.base; let lastGap = false;
   segs.push({ x0: 0, x1: opts.flatStart, h }); x = opts.flatStart;
   while (x < width - opts.flatEnd) {
     const w = b.rng.range(6, 16);
     const x1 = Math.min(width - opts.flatEnd, x + w);
     // lacuna (abismo)
-    if (opts.gaps && b.rng.chance(0.18) && x > opts.flatStart + 8) {
+    if (opts.gaps && !lastGap && b.rng.chance(0.18) && x > opts.flatStart + 8) {
+      lastGap = true;
       const gw = b.rng.range(2.2, MAX_GAP);
       b.hazards.push({ kind: 'abismo', x, y: -2, w: gw, h: 2.6, dps: 0, element: 'fisico' });
       x += gw;
       continue;
     }
+    lastGap = false;
     const dh = b.rng.range(-MAX_STEP, MAX_STEP);
     h = Math.max(1, Math.min(9, h + (b.rng.chance(0.35) ? 0 : dh)));
     h = Math.round(h * 2) / 2;
