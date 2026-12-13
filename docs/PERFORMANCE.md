@@ -41,3 +41,8 @@ são as **~240–340 draw calls** com multidão de inimigos.
 1. **Personagens com 1 draw call**: cada rig humanoide/monstro tem ~15–35 peças, uma draw call cada.
    Mesclar as peças numa malha com esqueleto (pesos rígidos por osso) reduziria o total para ~1 por personagem.
 2. Teste e calibração em aparelho Android real (não houve nesta etapa).
+
+## Inimigos em GLB (13/12/2026)
+Com os 28 modelos do Tripo (malha única por inimigo), `npm run bench` no mesmo SwiftShader mediu **83–151 draw calls**
+(antes 238–342) e CPU de `render()` de ~2,9–4,2 ms, sem erros. Os GLB somam ~9,2 MB (meshopt + texturas WebP) e são
+carregados por fase, só para os inimigos dela.

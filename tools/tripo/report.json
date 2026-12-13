@@ -1,0 +1,545 @@
+{
+  "arauto_ossos": {
+    "name": "Arauto de Ossov\u00e9u",
+    "tier": "boss",
+    "file": "assets/characters/boss/arauto_ossos.glb",
+    "kb": 699,
+    "tris": 12309,
+    "texture": 2048,
+    "target": {
+      "w": 2.2,
+      "h": 3.4
+    },
+    "measured": {
+      "x": 3.217,
+      "y": 3.4,
+      "z": 2.377
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "cao_infernal": {
+    "name": "C\u00e3o do Abismo",
+    "tier": "normal",
+    "file": "assets/characters/normal/cao_infernal.glb",
+    "kb": 263,
+    "tris": 6616,
+    "texture": 1024,
+    "target": {
+      "w": 1.5,
+      "h": 1
+    },
+    "measured": {
+      "x": 1.751,
+      "y": 1,
+      "z": 0.79
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "carnical": {
+    "name": "Carni\u00e7al",
+    "tier": "normal",
+    "file": "assets/characters/normal/carnical.glb",
+    "kb": 642,
+    "tris": 6038,
+    "texture": 1024,
+    "target": {
+      "w": 1,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 1.17,
+      "y": 1.8,
+      "z": 1.492
+    },
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
+  },
+  "cavaleiro_brasa": {
+    "name": "Cavaleiro de Brasa",
+    "tier": "elite",
+    "file": "assets/characters/elite/cavaleiro_brasa.glb",
+    "kb": 320,
+    "tris": 9028,
+    "texture": 2048,
+    "target": {
+      "w": 1.4,
+      "h": 2.4
+    },
+    "measured": {
+      "x": 1.561,
+      "y": 2.4,
+      "z": 2.36
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "cogumelo": {
+    "name": "Fungo Cuspidor",
+    "tier": "normal",
+    "file": "assets/characters/normal/cogumelo.glb",
+    "kb": 170,
+    "tris": 5666,
+    "texture": 1024,
+    "target": {
+      "w": 0.9,
+      "h": 1.2
+    },
+    "measured": {
+      "x": 0.735,
+      "y": 1.2,
+      "z": 0.709
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "colosso_areia": {
+    "name": "Colosso de Arenito",
+    "tier": "elite",
+    "file": "assets/characters/elite/colosso_areia.glb",
+    "kb": 510,
+    "tris": 10026,
+    "texture": 2048,
+    "target": {
+      "w": 2.2,
+      "h": 2.8
+    },
+    "measured": {
+      "x": 1.615,
+      "y": 2.8,
+      "z": 2.764
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "diabrete": {
+    "name": "Diabrete de Brasa",
+    "tier": "normal",
+    "file": "assets/characters/normal/diabrete.glb",
+    "kb": 147,
+    "tris": 6146,
+    "texture": 1024,
+    "target": {
+      "w": 0.9,
+      "h": 1
+    },
+    "measured": {
+      "x": 0.973,
+      "y": 1,
+      "z": 0.801
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "elemental_vento": {
+    "name": "Turbilh\u00e3o Vivo",
+    "tier": "normal",
+    "file": "assets/characters/normal/elemental_vento.glb",
+    "kb": 292,
+    "tris": 6613,
+    "texture": 1024,
+    "target": {
+      "w": 1.1,
+      "h": 2
+    },
+    "measured": {
+      "x": 1.031,
+      "y": 2,
+      "z": 1.846
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "escaravelho": {
+    "name": "Escaravelho Rubi",
+    "tier": "normal",
+    "file": "assets/characters/normal/escaravelho.glb",
+    "kb": 229,
+    "tris": 6315,
+    "texture": 1024,
+    "target": {
+      "w": 1.1,
+      "h": 0.8
+    },
+    "measured": {
+      "x": 1.132,
+      "y": 0.8,
+      "z": 1.315
+    },
+    "skinned": false,
+    "animations": [],
+    "yaw": 0
+  },
+  "escorpiao": {
+    "name": "Escorpi\u00e3o das Dunas",
+    "tier": "normal",
+    "file": "assets/characters/normal/escorpiao.glb",
+    "kb": 302,
+    "tris": 6338,
+    "texture": 1024,
+    "target": {
+      "w": 1.7,
+      "h": 1
+    },
+    "measured": {
+      "x": 1.098,
+      "y": 1,
+      "z": 1.064
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "espectro_vela": {
+    "name": "Velador Espectral",
+    "tier": "elite",
+    "file": "assets/characters/elite/espectro_vela.glb",
+    "kb": 484,
+    "tris": 8527,
+    "texture": 2048,
+    "target": {
+      "w": 1.2,
+      "h": 2
+    },
+    "measured": {
+      "x": 1.695,
+      "y": 2,
+      "z": 0.828
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "esq_arqueiro": {
+    "name": "Arqueiro",
+    "tier": "normal",
+    "file": "assets/characters/normal/esq_arqueiro.glb",
+    "kb": 259,
+    "tris": 5403,
+    "texture": 1024,
+    "target": {
+      "w": 1,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 1.517,
+      "y": 1.8,
+      "z": 1.228
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "esq_lanceiro": {
+    "name": "Lanceiro",
+    "tier": "normal",
+    "file": "assets/characters/normal/esq_lanceiro.glb",
+    "kb": 295,
+    "tris": 6406,
+    "texture": 1024,
+    "target": {
+      "w": 1,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 1.314,
+      "y": 1.8,
+      "z": 1.814
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "fada_sombria": {
+    "name": "Fada do Crep\u00fasculo",
+    "tier": "normal",
+    "file": "assets/characters/normal/fada_sombria.glb",
+    "kb": 191,
+    "tris": 6095,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 0.9
+    },
+    "measured": {
+      "x": 0.399,
+      "y": 0.9,
+      "z": 0.943
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "fantasma": {
+    "name": "Lamentador",
+    "tier": "normal",
+    "file": "assets/characters/normal/fantasma.glb",
+    "kb": 211,
+    "tris": 5148,
+    "texture": 1024,
+    "target": {
+      "w": 1,
+      "h": 1.4
+    },
+    "measured": {
+      "x": 0.965,
+      "y": 1.4,
+      "z": 1.11
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "feiticeiro_rubro": {
+    "name": "Feiticeiro Rubro",
+    "tier": "normal",
+    "file": "assets/characters/normal/feiticeiro_rubro.glb",
+    "kb": 200,
+    "tris": 6107,
+    "texture": 1024,
+    "target": {
+      "w": 1.1,
+      "h": 2
+    },
+    "measured": {
+      "x": 1.629,
+      "y": 2,
+      "z": 1.259
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "golem_cristal": {
+    "name": "Golem de Quartzo",
+    "tier": "normal",
+    "file": "assets/characters/normal/golem_cristal.glb",
+    "kb": 148,
+    "tris": 6082,
+    "texture": 1024,
+    "target": {
+      "w": 1.6,
+      "h": 2.2
+    },
+    "measured": {
+      "x": 0.846,
+      "y": 2.2,
+      "z": 2.457
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "grifo": {
+    "name": "Grifo Trovejante",
+    "tier": "elite",
+    "file": "assets/characters/elite/grifo.glb",
+    "kb": 594,
+    "tris": 9273,
+    "texture": 2048,
+    "target": {
+      "w": 2,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 2.273,
+      "y": 1.8,
+      "z": 2.273
+    },
+    "skinned": false,
+    "animations": [],
+    "yaw": 0
+  },
+  "guardiao_raizes": {
+    "name": "Guardi\u00e3o das Ra\u00edzes Tortas",
+    "tier": "subboss",
+    "file": "assets/characters/subboss/guardiao_raizes.glb",
+    "kb": 505,
+    "tris": 10714,
+    "texture": 2048,
+    "target": {
+      "w": 2.6,
+      "h": 3.6
+    },
+    "measured": {
+      "x": 2.478,
+      "y": 3.6,
+      "z": 3.705
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "javali": {
+    "name": "Javali Espinhento",
+    "tier": "normal",
+    "file": "assets/characters/normal/javali.glb",
+    "kb": 214,
+    "tris": 5361,
+    "texture": 1024,
+    "target": {
+      "w": 1.5,
+      "h": 1.1
+    },
+    "measured": {
+      "x": 1.574,
+      "y": 1.1,
+      "z": 0.602
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "lobo_cinza": {
+    "name": "Lobo de Cinzas",
+    "tier": "normal",
+    "file": "assets/characters/normal/lobo_cinza.glb",
+    "kb": 108,
+    "tris": 6308,
+    "texture": 1024,
+    "target": {
+      "w": 1.4,
+      "h": 0.9
+    },
+    "measured": {
+      "x": 1.508,
+      "y": 0.9,
+      "z": 0.416
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "mumia": {
+    "name": "Embalsamado",
+    "tier": "normal",
+    "file": "assets/characters/normal/mumia.glb",
+    "kb": 296,
+    "tris": 6380,
+    "texture": 1024,
+    "target": {
+      "w": 1,
+      "h": 1.9
+    },
+    "measured": {
+      "x": 0.771,
+      "y": 1.9,
+      "z": 1.276
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "musgoso": {
+    "name": "Musgoso",
+    "tier": "normal",
+    "file": "assets/characters/normal/musgoso.glb",
+    "kb": 303,
+    "tris": 6454,
+    "texture": 1024,
+    "target": {
+      "w": 0.9,
+      "h": 0.8
+    },
+    "measured": {
+      "x": 0.839,
+      "y": 0.8,
+      "z": 0.755
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "ossada_menor": {
+    "name": "Ossada Rastejante",
+    "tier": "normal",
+    "file": "assets/characters/normal/ossada_menor.glb",
+    "kb": 286,
+    "tris": 6486,
+    "texture": 1024,
+    "target": {
+      "w": 0.9,
+      "h": 1.3
+    },
+    "measured": {
+      "x": 1.585,
+      "y": 1.3,
+      "z": 0.671
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "rainha_ataduras": {
+    "name": "Nefer-Sa",
+    "tier": "boss",
+    "file": "assets/characters/boss/rainha_ataduras.glb",
+    "kb": 535,
+    "tris": 12020,
+    "texture": 2048,
+    "target": {
+      "w": 2,
+      "h": 3.2
+    },
+    "measured": {
+      "x": 1.459,
+      "y": 3.2,
+      "z": 1.293
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "rei_cinzas": {
+    "name": "Vharok",
+    "tier": "boss",
+    "file": "assets/characters/boss/rei_cinzas.glb",
+    "kb": 368,
+    "tris": 13352,
+    "texture": 2048,
+    "target": {
+      "w": 2.6,
+      "h": 3.8
+    },
+    "measured": {
+      "x": 3.306,
+      "y": 3.8,
+      "z": 3.239
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "sacerdote": {
+    "name": "Sacerdote",
+    "tier": "normal",
+    "file": "assets/characters/normal/sacerdote.glb",
+    "kb": 275,
+    "tris": 6260,
+    "texture": 1024,
+    "target": {
+      "w": 1,
+      "h": 1.9
+    },
+    "measured": {
+      "x": 0.742,
+      "y": 1.9,
+      "z": 1.133
+    },
+    "skinned": false,
+    "animations": []
+  },
+  "urso_musgo": {
+    "name": "Urso-Musgo Anci\u00e3o",
+    "tier": "elite",
+    "file": "assets/characters/elite/urso_musgo.glb",
+    "kb": 427,
+    "tris": 7756,
+    "texture": 2048,
+    "target": {
+      "w": 2,
+      "h": 2
+    },
+    "measured": {
+      "x": 1.237,
+      "y": 2,
+      "z": 2.14
+    },
+    "skinned": false,
+    "animations": []
+  }
+}
