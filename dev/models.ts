@@ -94,7 +94,10 @@ rows.forEach((r, ri) => {
       holder.computeWorldMatrix(true);
       inst.root.computeWorldMatrix(true);
       const bb = inst.root.getHierarchyBoundingVectors(true);
-      const m = { id: key, x: +(bb.max.x - bb.min.x).toFixed(2), y: +(bb.max.y - bb.min.y).toFixed(2), z: +(bb.max.z - bb.min.z).toFixed(2), anims: [...inst.anims.keys()] };
+      // altura real desenhada (com esqueleto aplicado), para conferir malhas com skin
+      let sk = 0;
+      { let lo = 1e9, hi = -1e9; for (const mm of inst.meshes) { if (!mm.skeleton) continue; mm.refreshBoundingInfo({ applySkeleton: true }); const bi = mm.getBoundingInfo().boundingBox; lo = Math.min(lo, bi.minimumWorld.y); hi = Math.max(hi, bi.maximumWorld.y); } if (hi > lo) sk = +(hi - lo).toFixed(2); }
+      const m = { id: key, skinnedH: sk, x: +(bb.max.x - bb.min.x).toFixed(2), y: +(bb.max.y - bb.min.y).toFixed(2), z: +(bb.max.z - bb.min.z).toFixed(2), anims: [...inst.anims.keys()] };
       const clip = q.get('anim');
       if (clip) { const g = inst.anims.get(clip); if (g) { g.start(true); if (q.has('frame')) { g.pause(); g.goToFrame(g.from + (g.to - g.from) * Number(q.get('frame'))); } } }
       w.__info.push(m);

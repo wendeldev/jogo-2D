@@ -129,7 +129,10 @@ class Monster implements MonsterRig {
       g.start(loop, speed, g.from, g.to, false);
       this.clip = g;
       this.clipKey = key;
-    } else g.speedRatio = speed;
+    } else {
+      g.speedRatio = speed;
+      if (phase === undefined && !g.isPlaying) g.play(loop);
+    }
     if (phase !== undefined) {
       g.pause();
       g.goToFrame(g.from + (g.to - g.from) * clamp(phase, 0, 0.999));
@@ -142,6 +145,8 @@ class Monster implements MonsterRig {
     const st = pose.state;
     const h = this.glbH, wdt = this.glbW;
     const skel = this.glb!.anims.size > 0;
+    // quadrúpedes/insetos do Tripo só têm "andar": fora dele, o clipe para no 1º quadro e o resto é procedural
+    const full = this.glb!.anims.has('idle');
     let clipOk = false;
     if (skel) {
       const mv = Math.max(pose.speed, 0.5);
@@ -153,9 +158,11 @@ class Monster implements MonsterRig {
       else if (st === 'run' || (st === 'walk' && pose.speed > 4.5)) clipOk = this.playClip('run', true, clamp(mv / 5, 0.6, 1.6)) || this.playClip('walk', true, clamp(mv / 2.5, 0.6, 2));
       else if (st === 'walk') clipOk = this.playClip('walk', true, clamp(mv / 2.5, 0.6, 2));
       if (!clipOk) clipOk = this.playClip('idle', true, 1);
+      if (!clipOk) this.playClip('walk', false, 1, 0);
     }
     // movimento procedural por transformação (complementa clipes ou substitui em modelos sem esqueleto)
-    const k = skel ? 0.35 : 1;
+    const k = full ? 0.35 : 1;
+    const walkClip = skel && this.clipKey === 'walk' && st === 'walk';
     const step = Math.abs(Math.sin(ctx.gait));
     const hover = this.flying ? Math.sin(ctx.t * 2.6) * 0.06 * h : 0;
     const bob = (skel ? 0 : step * 0.05 * h * ctx.moving) + hover;
@@ -164,7 +171,7 @@ class Monster implements MonsterRig {
     a.position.z = (ctx.strike * 0.14 - ctx.wind * 0.07) * wdt * k;
     a.rotation.x = (ctx.strike * 0.16 - ctx.wind * 0.1) * k + (skel ? 0 : ctx.moving * 0.05);
     a.rotation.z = skel ? 0 : Math.sin(ctx.gait) * 0.04 * ctx.moving;
-    const squash = skel ? 0 : (this.def.look.body === 'gosma' ? Math.sin(ctx.gait * 2) * 0.08 * ctx.moving : 0) + ctx.wind * 0.05;
+    const squash = full ? 0 : (!walkClip && this.def.look.body === 'gosma' ? Math.sin(ctx.gait * 2) * 0.08 * ctx.moving : 0) + ctx.wind * 0.05;
     const cast = 1 + ctx.cast * 0.04 * Math.sin(ctx.t * 9);
     a.scaling.set((1 + squash * 0.6) * cast, breathe * (1 - squash) * cast, (1 + squash * 0.6) * cast);
   }

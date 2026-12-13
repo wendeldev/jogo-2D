@@ -57,11 +57,13 @@ function invAffine(m) {
   r[12] = -t[0]; r[13] = -t[1]; r[14] = -t[2];
   return r;
 }
+// quadrúpedes/insetos não têm "Hip": nesse caso vale o primeiro osso do esqueleto que tenha translação animada.
+const rootJoints = new Set(root.listSkins().map((sk) => sk.listJoints()[0]).filter(Boolean));
 for (const a of root.listAnimations()) {
   if (a.getName() === 'death') continue;
   for (const ch of a.listChannels()) {
     const n = ch.getTargetNode();
-    if (ch.getTargetPath() !== 'translation' || !n || !/^(hip|hips|pelvis)$/i.test(n.getName())) continue;
+    if (ch.getTargetPath() !== 'translation' || !n || !(/^(hip|hips|pelvis)$/i.test(n.getName()) || rootJoints.has(n))) continue;
     const parent = n.getParentNode();
     const M = parent ? parent.getWorldMatrix() : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
     const Mi = invAffine(M);
@@ -77,6 +79,56 @@ for (const a of root.listAnimations()) {
   }
 }
 
+
+// Malha com esqueleto: a escala/posição do nó "wrap" é "assada" no esqueleto e nos vértices, para o arquivo não ter
+// nenhum nó com escala acima dos ossos (leitores divergem nesse caso; assim o resultado não depende disso).
+//  - translações de todos os nós do esqueleto (repouso e animação) × s; o wrap vira identidade e o Armature recebe t;
+//  - vértices v' = W·v e matrizes de bind IBM' = S·IBM·W⁻¹ (assim J'·IBM'·v' = W·J·IBM·v, o mesmo resultado);
+//  - a malha com skin vai para a raiz da cena com transformação identidade (a especificação glTF a ignora).
+function mul4(a, b) { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; }
+if (root.listSkins().length) {
+  const W = wrap.getMatrix();
+  const Wi = invAffine(W);
+  const S = [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1];
+  const skinned = root.listNodes().filter((n) => n.getSkin() && n.getMesh());
+  const rigNodes = new Set();
+  const visit = (n) => { if (!skinned.includes(n)) rigNodes.add(n); n.listChildren().forEach(visit); };
+  wrap.listChildren().forEach(visit);
+  for (const n of rigNodes) n.setTranslation(n.getTranslation().map((v) => v * s));
+  const scaledOut = new Set();
+  for (const a of root.listAnimations()) for (const ch of a.listChannels()) {
+    if (ch.getTargetPath() !== 'translation' || !rigNodes.has(ch.getTargetNode())) continue;
+    const out = ch.getSampler().getOutput();
+    if (scaledOut.has(out)) continue;
+    scaledOut.add(out);
+    out.setArray(out.getArray().map((v) => v * s));
+  }
+  const t = wrap.getTranslation();
+  for (const top of wrap.listChildren()) if (rigNodes.has(top)) top.setTranslation(top.getTranslation().map((v, i) => v + t[i]));
+  wrap.setScale([1, 1, 1]).setTranslation([0, 0, 0]);
+  const doneIbm = new Set(), donePos = new Set();
+  for (const node of skinned) {
+    for (const prim of node.getMesh().listPrimitives()) {
+      const pos = prim.getAttribute('POSITION');
+      if (!pos || donePos.has(pos)) continue;
+      donePos.add(pos);
+      const arr = pos.getArray().slice();
+      for (let k = 0; k < arr.length; k += 3) { const v = mul3(W, [arr[k], arr[k + 1], arr[k + 2]]); arr[k] = v[0]; arr[k + 1] = v[1]; arr[k + 2] = v[2]; }
+      pos.setArray(arr);
+    }
+    const acc = node.getSkin().getInverseBindMatrices();
+    if (!doneIbm.has(acc)) {
+      doneIbm.add(acc);
+      const ibm = acc.getArray().slice();
+      for (let j = 0; j < ibm.length; j += 16) { const m = mul4(mul4(S, Array.from(ibm.slice(j, j + 16))), Wi); for (let k = 0; k < 16; k++) ibm[j + k] = m[k]; }
+      acc.setArray(ibm);
+    }
+    const parent = node.getParentNode();
+    if (parent) parent.removeChild(node);
+    node.setTranslation([0, 0, 0]).setRotation([0, 0, 0, 1]).setScale([1, 1, 1]);
+    wrap.addChild(node);
+  }
+}
 
 const b = getBounds(scene);
 const size = [0, 1, 2].map((i) => +(b.max[i] - b.min[i]).toFixed(3));

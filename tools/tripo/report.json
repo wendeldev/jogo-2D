@@ -1,9 +1,9 @@
 {
   "arauto_ossos": {
-    "name": "Arauto de Ossov\u00e9u",
+    "name": "Arauto de Ossovéu",
     "tier": "boss",
     "file": "assets/characters/boss/arauto_ossos.glb",
-    "kb": 699,
+    "kb": 1133,
     "tris": 12309,
     "texture": 2048,
     "target": {
@@ -15,14 +15,23 @@
       "y": 3.4,
       "z": 2.377
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "cao_infernal": {
-    "name": "C\u00e3o do Abismo",
+    "name": "Cão do Abismo",
     "tier": "normal",
     "file": "assets/characters/normal/cao_infernal.glb",
-    "kb": 263,
+    "kb": 321,
     "tris": 6616,
     "texture": 1024,
     "target": {
@@ -34,14 +43,16 @@
       "y": 1,
       "z": 0.79
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "walk"
+    ]
   },
   "carnical": {
-    "name": "Carni\u00e7al",
+    "name": "Carniçal",
     "tier": "normal",
     "file": "assets/characters/normal/carnical.glb",
-    "kb": 642,
+    "kb": 643,
     "tris": 6038,
     "texture": 1024,
     "target": {
@@ -69,7 +80,7 @@
     "name": "Cavaleiro de Brasa",
     "tier": "elite",
     "file": "assets/characters/elite/cavaleiro_brasa.glb",
-    "kb": 320,
+    "kb": 710,
     "tris": 9028,
     "texture": 2048,
     "target": {
@@ -81,14 +92,24 @@
       "y": 2.4,
       "z": 2.36
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ],
+    "yaw": 2.0246
   },
   "cogumelo": {
     "name": "Fungo Cuspidor",
     "tier": "normal",
     "file": "assets/characters/normal/cogumelo.glb",
-    "kb": 170,
+    "kb": 560,
     "tris": 5666,
     "texture": 1024,
     "target": {
@@ -100,14 +121,23 @@
       "y": 1.2,
       "z": 0.709
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "colosso_areia": {
     "name": "Colosso de Arenito",
     "tier": "elite",
     "file": "assets/characters/elite/colosso_areia.glb",
-    "kb": 510,
+    "kb": 933,
     "tris": 10026,
     "texture": 2048,
     "target": {
@@ -119,6 +149,34 @@
       "y": 2.8,
       "z": 2.764
     },
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
+  },
+  "devorador": {
+    "name": "Ysmaar",
+    "tier": "boss",
+    "file": "assets/characters/boss/devorador.glb",
+    "kb": 386,
+    "tris": 12208,
+    "texture": 2048,
+    "target": {
+      "w": 3,
+      "h": 4
+    },
+    "measured": {
+      "x": 1.193,
+      "y": 4,
+      "z": 4.65
+    },
     "skinned": false,
     "animations": []
   },
@@ -126,7 +184,7 @@
     "name": "Diabrete de Brasa",
     "tier": "normal",
     "file": "assets/characters/normal/diabrete.glb",
-    "kb": 147,
+    "kb": 531,
     "tris": 6146,
     "texture": 1024,
     "target": {
@@ -138,11 +196,21 @@
       "y": 1,
       "z": 0.801
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ],
+    "yaw": 1.8675
   },
   "elemental_vento": {
-    "name": "Turbilh\u00e3o Vivo",
+    "name": "Turbilhão Vivo",
     "tier": "normal",
     "file": "assets/characters/normal/elemental_vento.glb",
     "kb": 292,
@@ -164,7 +232,7 @@
     "name": "Escaravelho Rubi",
     "tier": "normal",
     "file": "assets/characters/normal/escaravelho.glb",
-    "kb": 229,
+    "kb": 283,
     "tris": 6315,
     "texture": 1024,
     "target": {
@@ -176,15 +244,17 @@
       "y": 0.8,
       "z": 1.315
     },
-    "skinned": false,
-    "animations": [],
+    "skinned": true,
+    "animations": [
+      "walk"
+    ],
     "yaw": 0
   },
   "escorpiao": {
-    "name": "Escorpi\u00e3o das Dunas",
+    "name": "Escorpião das Dunas",
     "tier": "normal",
     "file": "assets/characters/normal/escorpiao.glb",
-    "kb": 302,
+    "kb": 367,
     "tris": 6338,
     "texture": 1024,
     "target": {
@@ -196,8 +266,10 @@
       "y": 1,
       "z": 1.064
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "walk"
+    ]
   },
   "espectro_vela": {
     "name": "Velador Espectral",
@@ -222,7 +294,7 @@
     "name": "Arqueiro",
     "tier": "normal",
     "file": "assets/characters/normal/esq_arqueiro.glb",
-    "kb": 259,
+    "kb": 668,
     "tris": 5403,
     "texture": 1024,
     "target": {
@@ -234,14 +306,23 @@
       "y": 1.8,
       "z": 1.228
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "esq_lanceiro": {
     "name": "Lanceiro",
     "tier": "normal",
     "file": "assets/characters/normal/esq_lanceiro.glb",
-    "kb": 295,
+    "kb": 696,
     "tris": 6406,
     "texture": 1024,
     "target": {
@@ -253,14 +334,24 @@
       "y": 1.8,
       "z": 1.814
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ],
+    "yaw": 2.6704
   },
   "fada_sombria": {
-    "name": "Fada do Crep\u00fasculo",
+    "name": "Fada do Crepúsculo",
     "tier": "normal",
     "file": "assets/characters/normal/fada_sombria.glb",
-    "kb": 191,
+    "kb": 587,
     "tris": 6095,
     "texture": 1024,
     "target": {
@@ -272,8 +363,17 @@
       "y": 0.9,
       "z": 0.943
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "fantasma": {
     "name": "Lamentador",
@@ -298,7 +398,7 @@
     "name": "Feiticeiro Rubro",
     "tier": "normal",
     "file": "assets/characters/normal/feiticeiro_rubro.glb",
-    "kb": 200,
+    "kb": 596,
     "tris": 6107,
     "texture": 1024,
     "target": {
@@ -310,14 +410,23 @@
       "y": 2,
       "z": 1.259
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "golem_cristal": {
     "name": "Golem de Quartzo",
     "tier": "normal",
     "file": "assets/characters/normal/golem_cristal.glb",
-    "kb": 148,
+    "kb": 541,
     "tris": 6082,
     "texture": 1024,
     "target": {
@@ -329,14 +438,23 @@
       "y": 2.2,
       "z": 2.457
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "grifo": {
     "name": "Grifo Trovejante",
     "tier": "elite",
     "file": "assets/characters/elite/grifo.glb",
-    "kb": 594,
+    "kb": 666,
     "tris": 9273,
     "texture": 2048,
     "target": {
@@ -348,15 +466,17 @@
       "y": 1.8,
       "z": 2.273
     },
-    "skinned": false,
-    "animations": [],
+    "skinned": true,
+    "animations": [
+      "walk"
+    ],
     "yaw": 0
   },
   "guardiao_raizes": {
-    "name": "Guardi\u00e3o das Ra\u00edzes Tortas",
+    "name": "Guardião das Raízes Tortas",
     "tier": "subboss",
     "file": "assets/characters/subboss/guardiao_raizes.glb",
-    "kb": 505,
+    "kb": 908,
     "tris": 10714,
     "texture": 2048,
     "target": {
@@ -368,14 +488,23 @@
       "y": 3.6,
       "z": 3.705
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "javali": {
     "name": "Javali Espinhento",
     "tier": "normal",
     "file": "assets/characters/normal/javali.glb",
-    "kb": 214,
+    "kb": 264,
     "tris": 5361,
     "texture": 1024,
     "target": {
@@ -387,14 +516,16 @@
       "y": 1.1,
       "z": 0.602
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "walk"
+    ]
   },
   "lobo_cinza": {
     "name": "Lobo de Cinzas",
     "tier": "normal",
     "file": "assets/characters/normal/lobo_cinza.glb",
-    "kb": 108,
+    "kb": 138,
     "tris": 6308,
     "texture": 1024,
     "target": {
@@ -406,14 +537,16 @@
       "y": 0.9,
       "z": 0.416
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "walk"
+    ]
   },
   "mumia": {
     "name": "Embalsamado",
     "tier": "normal",
     "file": "assets/characters/normal/mumia.glb",
-    "kb": 296,
+    "kb": 704,
     "tris": 6380,
     "texture": 1024,
     "target": {
@@ -425,8 +558,17 @@
       "y": 1.9,
       "z": 1.276
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "musgoso": {
     "name": "Musgoso",
@@ -451,7 +593,7 @@
     "name": "Ossada Rastejante",
     "tier": "normal",
     "file": "assets/characters/normal/ossada_menor.glb",
-    "kb": 286,
+    "kb": 698,
     "tris": 6486,
     "texture": 1024,
     "target": {
@@ -463,14 +605,24 @@
       "y": 1.3,
       "z": 0.671
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ],
+    "yaw": 1.3265
   },
   "rainha_ataduras": {
     "name": "Nefer-Sa",
     "tier": "boss",
     "file": "assets/characters/boss/rainha_ataduras.glb",
-    "kb": 535,
+    "kb": 945,
     "tris": 12020,
     "texture": 2048,
     "target": {
@@ -482,14 +634,23 @@
       "y": 3.2,
       "z": 1.293
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "rei_cinzas": {
     "name": "Vharok",
     "tier": "boss",
     "file": "assets/characters/boss/rei_cinzas.glb",
-    "kb": 368,
+    "kb": 762,
     "tris": 13352,
     "texture": 2048,
     "target": {
@@ -501,14 +662,23 @@
       "y": 3.8,
       "z": 3.239
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "sacerdote": {
     "name": "Sacerdote",
     "tier": "normal",
     "file": "assets/characters/normal/sacerdote.glb",
-    "kb": 275,
+    "kb": 679,
     "tris": 6260,
     "texture": 1024,
     "target": {
@@ -520,14 +690,23 @@
       "y": 1.9,
       "z": 1.133
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   },
   "urso_musgo": {
-    "name": "Urso-Musgo Anci\u00e3o",
+    "name": "Urso-Musgo Ancião",
     "tier": "elite",
     "file": "assets/characters/elite/urso_musgo.glb",
-    "kb": 427,
+    "kb": 829,
     "tris": 7756,
     "texture": 2048,
     "target": {
@@ -539,7 +718,16 @@
       "y": 2,
       "z": 2.14
     },
-    "skinned": false,
-    "animations": []
+    "skinned": true,
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "attack",
+      "cast",
+      "hurt",
+      "death"
+    ]
   }
 }

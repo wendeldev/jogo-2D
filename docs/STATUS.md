@@ -40,9 +40,10 @@ O diretor técnico (sessão principal) definiu a arquitetura e os contratos (`sr
 - **Interface**: HUD completo, números de dano, toasts, barra de chefe; menus de pausa, inventário, personagem,
   habilidades, missões, mapa, NPC (diálogo/loja/forja/mestre) e configurações; touch, teclado e gamepad.
 - **Save**: 3 espaços no localStorage, salvamento automático a cada 30 s e ao sair/minimizar.
-- **Personagens 3D (Tripo AI, 13/12/2026)**: 28 dos 29 inimigos gerados no Tripo, exportados em GLB (meshopt + WebP)
+- **Personagens 3D (Tripo AI, 13/12/2026)**: os 29 inimigos gerados no Tripo, exportados em GLB (meshopt + WebP)
   em `public/assets/characters/{normal,elite,subboss,boss}`, integrados ao Babylon com hitbox da simulação intacta
-  e modelo procedural como reserva (`?glb=0`). Carniçal tem esqueleto e 8 animações. Detalhes: `docs/PERSONAGENS_3D.md`.
+  e modelo procedural como reserva (`?glb=0`). 18 bípedes com esqueleto e 8 animações; 6 quadrúpedes/insetos com
+  esqueleto e clipe de andar; 5 sem rig possível (procedurais). Detalhes: `docs/PERSONAGENS_3D.md`.
 - **Desempenho**: ver `docs/PERFORMANCE.md`. **Android**: ver `docs/ANDROID.md`.
 
 ## Testes realizados (12/12/2026)
@@ -55,8 +56,8 @@ O diretor técnico (sessão principal) definiu a arquitetura e os contratos (`sr
 | Benchmark | `npm run bench` | sem erros; números em `docs/PERFORMANCE.md` |
 
 ## Em andamento / próximas tarefas
-1. Personagens 3D: gerar Ysmaar (devorador) e fazer rig/animação dos outros 27 quando houver créditos no Tripo.
-   Os inimigos em GLB já usam 1 draw call; falta o mesmo para os heróis.
+1. Personagens 3D: inimigos completos. Falta o mesmo para os heróis (1 draw call com esqueleto) e reduzir o custo de CPU
+   das animações (pausar inimigos fora da tela).
 2. Teste em aparelho Android real e geração de APK com Capacitor (exige Android SDK).
 3. Balanceamento fino de dano/XP após sessões de jogo reais.
 4. Mais conteúdo: classes extras (a estrutura de `ClassDef` aceita novas), mais regiões e missões.
