@@ -1,6 +1,6 @@
 // Wrapper comum dos monstros: escala pela hitbox, virar (3/4), telegraph (tremor + brilho),
 // fases de chefe, elite (maior + aura), piscar de dano, morte (tombar ou dissolver).
-import { Color3 } from '../babylon';
+import { Color3, Vector3 } from '../babylon';
 import type { AbstractMesh, Mesh, Scene, StandardMaterial, TransformNode } from '../babylon';
 import type { EnemyDef } from '../../sim/types';
 import type { CreateMonster, MonsterRig } from '../contracts';
@@ -8,6 +8,9 @@ import { Kit, PI, clamp, col, dampK, lerp, ownMat, seg, smooth } from './kit';
 import { attackCurve } from './monsterKit';
 import type { AnimCtx, MonsterBuild, MonsterMats, MonsterPose } from './monsterKit';
 import { BODIES } from './monsterBodies';
+import { instantiateCharacterModel, loadCharacterModel, modelInfo } from './glbModels';
+import type { ModelInstance } from './glbModels';
+import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
 
 const TURN = 0.45;
 const WHITE = new Color3(1, 1, 1);
@@ -37,6 +40,17 @@ class Monster implements MonsterRig {
   private eyeBase: Color3;
   private glowBase: Color3;
   private flying: boolean;
+  // ---- modelo GLB (Tripo AI). Enquanto não carrega (ou se falhar), o procedural fica visível.
+  private glb: ModelInstance | null = null;
+  private glbNode: TransformNode | null = null;
+  private glbAnim: TransformNode | null = null;
+  private glbH = 1;
+  private glbW = 1;
+  private clip: AnimationGroup | null = null;
+  private clipKey = '';
+  private disposed = false;
+  /** Chamado quando as malhas visíveis mudam (troca procedural -> GLB), para sombras. */
+  onMeshesChanged?: (meshes: AbstractMesh[]) => void;
 
   constructor(scene: Scene, private def: EnemyDef, private elite: boolean) {
     this.k = new Kit(scene, `mon_${def.id}_${Math.floor(Math.random() * 1e6)}`);
@@ -64,6 +78,102 @@ class Monster implements MonsterRig {
     this.yawCur = PI / 2 + (this.build.turn ?? TURN);
     this.yaw.rotation.y = this.yawCur;
     if (elite) this.makeAura(scene);
+    if (modelInfo(def.id)) {
+      if (!this.attachGlb(scene)) {
+        void loadCharacterModel(scene, def.id).then((c) => { if (c && !this.disposed) this.attachGlb(scene); });
+      }
+    }
+  }
+
+  /** Troca o visual procedural pelo GLB. A hitbox (def.w/def.h na simulação) não muda. */
+  private attachGlb(scene: Scene): boolean {
+    const info = modelInfo(this.def.id);
+    if (!info || this.glb) return !!this.glb;
+    const inst = instantiateCharacterModel(scene, this.def.id, this.k.prefix);
+    if (!inst) return false;
+    this.glb = inst;
+    const node = this.k.node(this.shake, 'glb');
+    const anim = this.k.node(node, 'glbAnim');
+    inst.root.parent = anim;
+    inst.root.position.set(0, 0, 0);
+    // correção de orientação: depois dela a frente do modelo fica em +z local (como os corpos procedurais)
+    node.rotation.y = info.yaw;
+    // o arquivo já está em metros com a altura da tabela; comprimento lateral ajustado de leve para a largura da tabela
+    inst.root.computeWorldMatrix(true);
+    const bb = inst.root.getHierarchyBoundingVectors(true);
+    const ex = bb.max.x - bb.min.x, ez = bb.max.z - bb.min.z;
+    const frontIsX = Math.abs(Math.sin(info.yaw)) > 0.7; // eixo do arquivo que vira "comprimento" no perfil
+    const len = Math.max(frontIsX ? ex : ez, 0.05);
+    const stretch = clamp(info.w / len, 0.8, 1.3);
+    const es = this.elite ? 1.15 : 1;
+    // multiplica (não substitui): o __root__ do glTF carrega a conversão de mão (escala z = -1)
+    inst.root.scaling.multiplyInPlace(new Vector3(frontIsX ? es * stretch : es, es, frontIsX ? es : es * stretch));
+    this.glbH = info.h * es;
+    this.glbW = info.w * es;
+    this.glbNode = node;
+    this.glbAnim = anim;
+    this.model.setEnabled(false);
+    for (const m of inst.meshes) { m.isPickable = false; m.alwaysSelectAsActiveMesh = false; }
+    this.lastOverlay = '~'; // força reaplicar visibilidade/overlay nas malhas novas
+    this.onMeshesChanged?.(inst.meshes);
+    return true;
+  }
+
+  /** Toca o clipe do estado (modelos com esqueleto). Retorna false se não houver clipe. */
+  private playClip(key: string, loop: boolean, speed: number, phase?: number): boolean {
+    if (!this.glb) return false;
+    const g = this.glb.anims.get(key);
+    if (!g) return false;
+    if (this.clipKey !== key) {
+      this.clip?.stop();
+      g.start(loop, speed, g.from, g.to, false);
+      this.clip = g;
+      this.clipKey = key;
+    } else {
+      g.speedRatio = speed;
+      if (phase === undefined && !g.isPlaying) g.play(loop);
+    }
+    if (phase !== undefined) {
+      g.pause();
+      g.goToFrame(g.from + (g.to - g.from) * clamp(phase, 0, 0.999));
+    }
+    return true;
+  }
+
+  private animateGlb(ctx: AnimCtx, pose: MonsterPose): void {
+    const a = this.glbAnim!;
+    const st = pose.state;
+    const h = this.glbH, wdt = this.glbW;
+    const skel = this.glb!.anims.size > 0;
+    // quadrúpedes/insetos do Tripo só têm "andar": fora dele, o clipe para no 1º quadro e o resto é procedural
+    const full = this.glb!.anims.has('idle');
+    let clipOk = false;
+    if (skel) {
+      const mv = Math.max(pose.speed, 0.5);
+      if (st === 'dead') clipOk = this.playClip('death', false, 1);
+      else if (st === 'hurt') clipOk = this.playClip('hurt', false, 1.3);
+      else if (st === 'attack' || (st === 'skill' && !this.glb!.anims.has('cast'))) clipOk = this.playClip('attack', false, 1, pose.attackPhase);
+      else if (st === 'skill' || st === 'cast') clipOk = this.playClip('cast', true, 1);
+      else if (st === 'jump' || st === 'fall') clipOk = this.playClip('jump', false, 1);
+      else if (st === 'run' || (st === 'walk' && pose.speed > 4.5)) clipOk = this.playClip('run', true, clamp(mv / 5, 0.6, 1.6)) || this.playClip('walk', true, clamp(mv / 2.5, 0.6, 2));
+      else if (st === 'walk') clipOk = this.playClip('walk', true, clamp(mv / 2.5, 0.6, 2));
+      if (!clipOk) clipOk = this.playClip('idle', true, 1);
+      if (!clipOk) this.playClip('walk', false, 1, 0);
+    }
+    // movimento procedural por transformação (complementa clipes ou substitui em modelos sem esqueleto)
+    const k = full ? 0.35 : 1;
+    const walkClip = skel && this.clipKey === 'walk' && st === 'walk';
+    const step = Math.abs(Math.sin(ctx.gait));
+    const hover = this.flying ? Math.sin(ctx.t * 2.6) * 0.06 * h : 0;
+    const bob = (skel ? 0 : step * 0.05 * h * ctx.moving) + hover;
+    const breathe = 1 + Math.sin(ctx.t * 2.2) * 0.012 * (1 - ctx.moving);
+    a.position.y = bob + ctx.air * 0.02 * h;
+    a.position.z = (ctx.strike * 0.14 - ctx.wind * 0.07) * wdt * k;
+    a.rotation.x = (ctx.strike * 0.16 - ctx.wind * 0.1) * k + (skel ? 0 : ctx.moving * 0.05);
+    a.rotation.z = skel ? 0 : Math.sin(ctx.gait) * 0.04 * ctx.moving;
+    const squash = full ? 0 : (!walkClip && this.def.look.body === 'gosma' ? Math.sin(ctx.gait * 2) * 0.08 * ctx.moving : 0) + ctx.wind * 0.05;
+    const cast = 1 + ctx.cast * 0.04 * Math.sin(ctx.t * 9);
+    a.scaling.set((1 + squash * 0.6) * cast, breathe * (1 - squash) * cast, (1 + squash * 0.6) * cast);
   }
 
   private makeAura(scene: Scene): void {
@@ -106,7 +216,8 @@ class Monster implements MonsterRig {
       wind: this.wind * (1 - dead), strike: this.strike * (1 - dead), cast: this.castS * (1 - dead), hurt, dead,
       tele: pose.telegraph, phase: pose.phase, air: this.air,
     };
-    this.build.anim(ctx);
+    if (this.glb) this.animateGlb(ctx, pose);
+    else this.build.anim(ctx);
 
     // virar
     const turn = this.build.turn ?? TURN;
@@ -121,7 +232,8 @@ class Monster implements MonsterRig {
 
     // morte: tomba de lado (ou dissolve) e some
     const fade = st === 'dead' ? 1 - seg(pose.stateTime, 1.3, 2.2) : 1;
-    if (this.build.dissolve) {
+    const skelDeath = !!this.glb?.anims.has('death');
+    if (this.build.dissolve && !this.glb) {
       const sc = lerp(1, 0.2, dead);
       this.shake.scaling.set(lerp(1, 1.4, dead), sc, lerp(1, 1.4, dead));
       this.shake.rotation.y = dead * PI;
@@ -129,7 +241,7 @@ class Monster implements MonsterRig {
     } else {
       this.shake.scaling.setAll(1);
       // tomba para longe da câmera (lado local -x quando olha para +x)
-      this.shake.rotation.z = dead * (PI / 2) * 0.92 * (pose.facing >= 0 ? 1 : -1);
+      this.shake.rotation.z = skelDeath ? 0 : dead * (PI / 2) * 0.92 * (pose.facing >= 0 ? 1 : -1);
       this.shake.position.y = st === 'dead' ? -seg(pose.stateTime, 1.0, 2.2) * 0.4 * this.baseScale : 0;
     }
 
@@ -171,8 +283,7 @@ class Monster implements MonsterRig {
     if (key !== this.lastOverlay || visQ !== this.lastVis) {
       this.lastOverlay = key;
       this.lastVis = visQ;
-      for (const m of this.k.meshes) {
-        if (this.aura.includes(m as Mesh)) continue;
+      for (const m of this.visibleMeshes()) {
         m.visibility = visQ;
         if (oa > 0) {
           m.renderOverlay = true;
@@ -184,11 +295,22 @@ class Monster implements MonsterRig {
     }
   }
 
-  meshes(): AbstractMesh[] {
+  private visibleMeshes(): AbstractMesh[] {
+    if (this.glb) return this.glb.meshes;
     return this.k.meshes.filter((m) => !this.aura.includes(m as Mesh));
   }
 
+  meshes(): AbstractMesh[] {
+    return this.visibleMeshes();
+  }
+
+  /** true quando o visual atual é o GLB do Tripo (para testes/telemetria). */
+  usesGlb(): boolean { return !!this.glb; }
+
   dispose(): void {
+    this.disposed = true;
+    this.clip?.stop();
+    this.glb?.dispose();
     this.k.dispose();
     this.mats.eye.dispose();
     this.mats.glow.dispose();

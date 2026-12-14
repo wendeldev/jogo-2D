@@ -91,6 +91,13 @@ try {
     for (let i = 0; i < 12; i++) { await page.keyboard.press('x'); await page.waitForTimeout(120); }
     await page.screenshot({ path: `${OUT}chefe.png` });
     ok('luta contra chefe sem erros', errors.length === 0, errors.slice(0, 3).join(' | '));
+    // modelo 3D (GLB do Tripo) substitui o procedural; a hitbox da simulação continua a da tabela
+    const glb = await page.evaluate(() => {
+      const r = window.__renderer; const g = window.__game; const b = g.world.boss;
+      const rig = r.enemyRigs.get(b.id);
+      return { glb: !!rig?.usesGlb?.(), w: b.body.w, h: b.body.h };
+    });
+    ok('chefe usa modelo GLB e mantém a hitbox', glb.glb && glb.w === 2.6 && glb.h === 3.6, JSON.stringify(glb));
     await ctx.close();
   }
 

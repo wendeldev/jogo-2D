@@ -10,6 +10,7 @@ import { EQUIP_SLOTS, type Appearance } from '../sim/types';
 import { buildEnvironment } from './environment';
 import { createFx } from './fx';
 import { createHumanoid, createMonster } from './characters';
+import { preloadCharacterModels } from './characters/glbModels';
 import type { EnvironmentHandle, FxSystem, HumanoidRig, MonsterRig, PoseInput, Quality } from './contracts';
 
 interface ProjView { h: ReturnType<FxSystem['projectile']> }
@@ -96,6 +97,8 @@ export class GameRenderer {
     for (const m of this.pickupMeshes.values()) m.dispose(); this.pickupMeshes.clear();
     this.playerRig?.dispose(); this.playerRig = null; this.playerEquipKey = '';
     this.env = buildEnvironment(this.scene, level, this.quality);
+    // modelos GLB dos inimigos desta fase (e das invocações dos chefes) começam a carregar já
+    void preloadCharacterModels(this.scene, w.enemies.flatMap((e) => [e.def.id, ...e.def.attacks.map((a) => a.summon).filter((x): x is string => !!x)]));
     for (const c of w.chests) if (c.opened) this.env.openChest(c.id);
     for (const [id, locked] of Object.entries(w.portalsLocked)) this.env.setPortalLocked(id, locked);
     for (const n of level.npcs) {
@@ -154,6 +157,7 @@ export class GameRenderer {
       const pal = g.cls.palette;
       this.playerRig = createHumanoid(this.scene, { skin: pal.skin, hair: pal.hair, cloth: pal.cloth, accent: pal.accent }, { classId: g.data.classId });
       this.addShadow(this.playerRig.meshes());
+      (this.playerRig as HumanoidRig & { onMeshesChanged?: (m: AbstractMesh[]) => void }).onMeshesChanged = (m) => this.addShadow(m);
     }
     this.syncPlayerEquip();
     this.playerRig.root.position.set(p.body.x, p.body.y, 0);
@@ -167,6 +171,7 @@ export class GameRenderer {
       if (!rig) {
         if (Math.abs(e.body.x - p.body.x) > 40) continue; // cria sob demanda perto da câmera
         rig = createMonster(this.scene, e.def, e.elite); this.enemyRigs.set(e.id, rig); this.addShadow(rig.meshes());
+        (rig as MonsterRig & { onMeshesChanged?: (m: AbstractMesh[]) => void }).onMeshesChanged = (m) => this.addShadow(m);
       }
       const visible = Math.abs(e.body.x - this.camX) < 30 && (e as Enemy).ai !== 'hidden';
       rig.root.setEnabled(visible);

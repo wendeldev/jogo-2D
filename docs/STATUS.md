@@ -40,6 +40,10 @@ O diretor técnico (sessão principal) definiu a arquitetura e os contratos (`sr
 - **Interface**: HUD completo, números de dano, toasts, barra de chefe; menus de pausa, inventário, personagem,
   habilidades, missões, mapa, NPC (diálogo/loja/forja/mestre) e configurações; touch, teclado e gamepad.
 - **Save**: 3 espaços no localStorage, salvamento automático a cada 30 s e ao sair/minimizar.
+- **Personagens 3D (Tripo AI, 13/12/2026)**: os 29 inimigos gerados no Tripo, exportados em GLB (meshopt + WebP)
+  em `public/assets/characters/{normal,elite,subboss,boss}`, integrados ao Babylon com hitbox da simulação intacta
+  e modelo procedural como reserva (`?glb=0`). 18 bípedes com esqueleto e 8 animações; 6 quadrúpedes/insetos com
+  esqueleto e clipe de andar; 5 sem rig possível (procedurais). Detalhes: `docs/PERSONAGENS_3D.md`.
 - **Desempenho**: ver `docs/PERFORMANCE.md`. **Android**: ver `docs/ANDROID.md`.
 
 ## Testes realizados (12/12/2026)
@@ -47,12 +51,13 @@ O diretor técnico (sessão principal) definiu a arquitetura e os contratos (`sr
 |---|---|---|
 | Tipos | `npm run typecheck` | sem erros |
 | Unitários (simulação + áudio) | `npm test` | 81/81 |
-| E2E no navegador (4 classes, 7 fases, chefe, touch, save) | `npm run build && npm run e2e` | 31/31 |
+| E2E no navegador (4 classes, 7 fases, chefe com GLB, touch, save) | `npm run build && npm run e2e` | 32/32 (13/12) |
 | Menus (todas as telas, desktop 1280×720 e celular 844×390) | script Playwright manual | sem erros de console; missão aceita; compra efetuada |
 | Benchmark | `npm run bench` | sem erros; números em `docs/PERFORMANCE.md` |
 
 ## Em andamento / próximas tarefas
-1. Personagens com 1 draw call (malha com esqueleto) — maior ganho de desempenho pendente.
+1. Personagens 3D: inimigos completos; herói Guerreiro com modelo GLB próprio (14/12, movimentos procedurais mantidos). Falta o mesmo para os outros heróis (1 draw call com esqueleto) e reduzir o custo de CPU
+   das animações (pausar inimigos fora da tela).
 2. Teste em aparelho Android real e geração de APK com Capacitor (exige Android SDK).
 3. Balanceamento fino de dano/XP após sessões de jogo reais.
 4. Mais conteúdo: classes extras (a estrutura de `ClassDef` aceita novas), mais regiões e missões.
