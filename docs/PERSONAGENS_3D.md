@@ -109,6 +109,20 @@ Desvios de largura que ficaram (o limite de ajuste evita deformar o modelo):
 - Não existe preset de defesa no Tripo: o estado de defesa usa o clipe parado + inclinação procedural.
 - IDs de rig e de cada animação: `tools/tripo/ids.tsv` (linhas `rig2:` e `anim:`).
 
+## Herói Guerreiro (14/12/2026)
+
+- Modelo enviado pelo Wendel (GLB do Tripo Studio dele, 5.002 triângulos, sem esqueleto). Importado na conta
+  conectada, esqueleto bípede do Tripo (78 ossos), exportado e processado (`heroi_guerreiro`, 1,8 m, textura WebP 1024,
+  141 KB) em `public/assets/characters/hero/heroi_guerreiro.glb`.
+- **Só o visual mudou.** Os movimentos continuam os procedurais de `humanoid.ts` (nenhum clipe do Tripo é usado):
+  `src/render/characters/heroSkin.ts` copia a cada quadro a rotação de 16 ossos procedurais para os ossos equivalentes
+  do esqueleto do GLB (retarget em tempo real). As juntas do rig procedural são movidas para coincidir com as do modelo,
+  então pés ficam no chão e a arma/escudo seguem na mão do modelo novo.
+- Arma e escudo equipados continuam aparecendo; as demais peças vestidas (capacete, armadura, luvas, botas, anel,
+  amuleto) e o corpo procedural ficam ocultos enquanto o GLB está ativo. Hitbox, estados e lógica da classe não mudam.
+- Outras classes e NPCs continuam com o boneco procedural (`HERO_MODELS` em `humanoid.ts`). `?glb=0` volta ao boneco antigo.
+- Limitação visual conhecida: a cabeça/cabelo grandes do modelo podem cobrir a espada quando o golpe a leva para trás da cabeça.
+
 ## Como refazer um modelo
 1. Exportar do Tripo (GLB, com as animações na ordem desejada) e baixar: `tools/tripo/fetch.sh <id> '<url>'`.
 2. `node tools/tripo/process.mjs <id> /tmp/tripo/raw/<id>.glb --anims idle,walk,run,jump,attack,cast,hurt,death` (ou `--anims walk`).

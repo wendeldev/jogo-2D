@@ -21,6 +21,7 @@ export const CHARACTER_MODELS: Record<string, CharacterModelInfo> = {
   golem_cristal: { file: 'assets/characters/normal/golem_cristal.glb', tier: 'normal', h: 2.2, w: 1.6, yaw: 1.5708, skinned: true },
   grifo: { file: 'assets/characters/elite/grifo.glb', tier: 'elite', h: 1.8, w: 2, yaw: 0.0000, skinned: true },
   guardiao_raizes: { file: 'assets/characters/subboss/guardiao_raizes.glb', tier: 'subboss', h: 3.6, w: 2.6, yaw: 1.5708, skinned: true },
+  heroi_guerreiro: { file: 'assets/characters/hero/heroi_guerreiro.glb', tier: 'hero', h: 1.8, w: 0.8, yaw: 1.5708, skinned: true },
   javali: { file: 'assets/characters/normal/javali.glb', tier: 'normal', h: 1.1, w: 1.5, yaw: 1.5708, skinned: true },
   lobo_cinza: { file: 'assets/characters/normal/lobo_cinza.glb', tier: 'normal', h: 0.9, w: 1.4, yaw: 1.5708, skinned: true },
   mumia: { file: 'assets/characters/normal/mumia.glb', tier: 'normal', h: 1.9, w: 1, yaw: 1.5708, skinned: true },

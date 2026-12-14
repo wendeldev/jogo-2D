@@ -157,6 +157,7 @@ export class GameRenderer {
       const pal = g.cls.palette;
       this.playerRig = createHumanoid(this.scene, { skin: pal.skin, hair: pal.hair, cloth: pal.cloth, accent: pal.accent }, { classId: g.data.classId });
       this.addShadow(this.playerRig.meshes());
+      (this.playerRig as HumanoidRig & { onMeshesChanged?: (m: AbstractMesh[]) => void }).onMeshesChanged = (m) => this.addShadow(m);
     }
     this.syncPlayerEquip();
     this.playerRig.root.position.set(p.body.x, p.body.y, 0);

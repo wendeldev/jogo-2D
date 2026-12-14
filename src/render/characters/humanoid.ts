@@ -9,6 +9,7 @@ import type { Appearance, ClassId, EquipSlot, WeaponType } from '../../sim/types
 import type { CreateHumanoid, HumanoidLook, HumanoidRig, PoseInput } from '../contracts';
 import { Kit, PI, clamp, col, dampK, dyn, easeOut, lerp, ownMat, seg, shade, smooth } from './kit';
 import { buildEquipment, torsoShell } from './equipment';
+import { HeroSkin } from './heroSkin';
 import type { EquipBuild } from './equipment';
 import { BODY } from './rigTypes';
 import type { BaseParts, HumanBones, WeaponVisual } from './rigTypes';
@@ -253,6 +254,11 @@ class Humanoid implements HumanoidRig {
   private lastFlash = -1;
   private lastVis = -1;
   private castHex = '';
+  /** Visual GLB do herói (por classe), dirigido por este rig. null = só o boneco procedural. */
+  private skin: HeroSkin | null = null;
+  private bodyMeshes: AbstractMesh[] = [];
+  /** Chamado quando as malhas visíveis mudam (para registrar sombras). */
+  onMeshesChanged?: (meshes: AbstractMesh[]) => void;
 
   constructor(private scene: Scene, look: HumanoidLook, opts: { classId?: ClassId; npc?: boolean; scale?: number } = {}) {
     this.k = new Kit(scene, `hum${Math.floor(Math.random() * 1e6)}`);
@@ -262,7 +268,7 @@ class Humanoid implements HumanoidRig {
     this.base = built.base;
     // partes alternáveis não podem ser fundidas
     for (const key of Object.keys(this.base) as (keyof BaseParts)[]) for (const m of this.base[key]) dyn(m);
-    this.k.optimize(this.k.meshes.slice());
+    this.bodyMeshes = this.k.optimize(this.k.meshes.slice());
     this.b.yaw.parent = this.root;
     if (opts.scale) this.root.scaling.setAll(opts.scale);
     this.yawCur = PI / 2 + TURN;
@@ -283,6 +289,27 @@ class Humanoid implements HumanoidRig {
     });
     Object.assign(this.cur, this.tgt);
     this.apply();
+    // modelo 3D próprio da classe (só o herói; NPCs ficam procedurais)
+    const skinId = !opts.npc && opts.classId ? HERO_MODELS[opts.classId] : undefined;
+    if (skinId) {
+      this.skin = new HeroSkin(scene, this.b, skinId, this.k.prefix, (sk) => {
+        this.refreshVisibility();
+        this.lastFlash = -1;
+        this.lastVis = -1;
+        this.onMeshesChanged?.(sk.meshes);
+      });
+    }
+  }
+
+  /** Com o modelo GLB ativo, o corpo procedural e as peças vestidas somem; arma e escudo continuam. */
+  private refreshVisibility(): void {
+    const glb = !!this.skin?.active;
+    for (const m of this.bodyMeshes) m.setEnabled(!glb);
+    for (const [slot, e] of this.slots) {
+      const keep = slot === 'arma' || slot === 'escudo';
+      for (const m of e.meshes) m.setEnabled(keep || !glb);
+    }
+    this.refreshBaseParts();
   }
 
   // ---------------------------------------------------------------- equipamento
@@ -307,7 +334,7 @@ class Humanoid implements HumanoidRig {
       this.slots.set(slot, { meshes, nodes: this.k.nodes.slice(n0), build });
       if (build.weapon) this.weapon = build.weapon;
     }
-    this.refreshBaseParts();
+    this.refreshVisibility();
     // reaplica efeitos de transparência/piscar às malhas novas
     this.lastFlash = -1;
     this.lastVis = -1;
@@ -316,8 +343,9 @@ class Humanoid implements HumanoidRig {
   private refreshBaseParts(): void {
     const hidden = new Set<keyof BaseParts>();
     for (const e of this.slots.values()) for (const h of e.build.hides ?? []) hidden.add(h);
+    const glb = !!this.skin?.active;
     for (const key of Object.keys(this.base) as (keyof BaseParts)[]) {
-      for (const m of this.base[key]) m.setEnabled(!hidden.has(key));
+      for (const m of this.base[key]) m.setEnabled(!glb && !hidden.has(key));
     }
   }
 
@@ -713,6 +741,7 @@ class Humanoid implements HumanoidRig {
     const target = pose.facing >= 0 ? PI / 2 + TURN : (3 * PI) / 2 - TURN;
     this.yawCur += (target - this.yawCur) * dampK(16, dt);
     this.b.yaw.rotation.y = this.yawCur + c.byaw * (pose.facing >= 0 ? 1 : -1);
+    this.skin?.update();
 
     // arco: corda/flecha
     if (this.weapon?.update) this.weapon.update(clamp(c.draw, 0, 1), c.arrow > 0.5 && pose.state !== 'dead');
@@ -754,7 +783,7 @@ class Humanoid implements HumanoidRig {
     if (flash === this.lastFlash && vis === this.lastVis) return;
     this.lastFlash = flash;
     this.lastVis = vis;
-    for (const m of this.k.meshes) {
+    for (const m of this.skin?.active ? [...this.k.meshes, ...this.skin.meshes] : this.k.meshes) {
       if (m === this.glowR || m === this.glowL) continue;
       m.visibility = vis;
       if (flash > 0) {
@@ -773,15 +802,20 @@ class Humanoid implements HumanoidRig {
   }
 
   meshes(): AbstractMesh[] {
-    return this.k.meshes.filter((m) => m !== this.glowR && m !== this.glowL);
+    const own = this.k.meshes.filter((m) => m !== this.glowR && m !== this.glowL);
+    return this.skin?.active ? [...own, ...this.skin.meshes] : own;
   }
 
   dispose(): void {
+    this.skin?.dispose();
     this.k.dispose();
     this.castMat.dispose();
   }
 }
 
 const WHITE = new Color3(1, 1, 1);
+
+/** Modelo GLB de cada classe do herói (id em modelManifest). Classes sem entrada usam o boneco procedural. */
+const HERO_MODELS: Partial<Record<ClassId, string>> = { guerreiro: 'heroi_guerreiro' };
 
 export const createHumanoid: CreateHumanoid = (scene, look, opts) => new Humanoid(scene, look, opts);

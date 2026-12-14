@@ -56,7 +56,7 @@ O diretor técnico (sessão principal) definiu a arquitetura e os contratos (`sr
 | Benchmark | `npm run bench` | sem erros; números em `docs/PERFORMANCE.md` |
 
 ## Em andamento / próximas tarefas
-1. Personagens 3D: inimigos completos. Falta o mesmo para os heróis (1 draw call com esqueleto) e reduzir o custo de CPU
+1. Personagens 3D: inimigos completos; herói Guerreiro com modelo GLB próprio (14/12, movimentos procedurais mantidos). Falta o mesmo para os outros heróis (1 draw call com esqueleto) e reduzir o custo de CPU
    das animações (pausar inimigos fora da tela).
 2. Teste em aparelho Android real e geração de APK com Capacitor (exige Android SDK).
 3. Balanceamento fino de dano/XP após sessões de jogo reais.

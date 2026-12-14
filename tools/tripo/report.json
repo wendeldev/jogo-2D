@@ -500,6 +500,25 @@
       "death"
     ]
   },
+  "heroi_guerreiro": {
+    "name": "Guerreiro (herói jogável)",
+    "tier": "hero",
+    "file": "assets/characters/hero/heroi_guerreiro.glb",
+    "kb": 141,
+    "tris": 5002,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 0.962,
+      "y": 1.8,
+      "z": 1.124
+    },
+    "skinned": true,
+    "animations": []
+  },
   "javali": {
     "name": "Javali Espinhento",
     "tier": "normal",

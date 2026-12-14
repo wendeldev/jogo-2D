@@ -194,3 +194,5 @@ anim:rei_cinzas:attack	01a26ceb-18ee-7047-9c0b-918787555336	-
 anim:rei_cinzas:cast	01a26ceb-1b1b-733c-9d6c-0e1511a1c951	-
 anim:rei_cinzas:hurt	01a26ceb-1d90-75f2-bb12-850b371415c6	-
 anim:rei_cinzas:death	01a26ceb-1fad-7f18-9fa7-d14551cc8c0d	-
+import:heroi_guerreiro	01a271db-2e83-7973-8153-e711670ffbdc	01a271db-4724-73bc-878d-bda831128d8a
+rig2:heroi_guerreiro	01a271db-74b6-78c0-9553-f7d878cac70d	01a271de-4128-7617-a171-7989738e1b20
