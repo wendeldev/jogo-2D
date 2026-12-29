@@ -307,6 +307,9 @@ class Monster implements MonsterRig {
   /** true quando o visual atual é o GLB do Tripo (para testes/telemetria). */
   usesGlb(): boolean { return !!this.glb; }
 
+  /** Fora da tela o esqueleto não precisa ser avaliado; playClip retoma do mesmo quadro. */
+  sleep(): void { if (this.clip?.isPlaying) this.clip.pause(); }
+
   dispose(): void {
     this.disposed = true;
     this.clip?.stop();

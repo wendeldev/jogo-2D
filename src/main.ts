@@ -16,6 +16,7 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const canvas = $<HTMLCanvasElement>('#jogo');
 const audio = createAudio();
 const input = new InputManager($('#touch'));
+document.body.classList.toggle('touch', InputManager.isTouchDevice() || new URLSearchParams(location.search).has('touch')); // já na tela de título, para não mostrar dicas de teclado no celular
 let game: Game | null = null;
 let renderer: GameRenderer | null = null;
 let hud: Hud | null = null;
@@ -96,7 +97,11 @@ function startGame(d: ReturnType<typeof newPlayerData>): void {
     hud.renderer = renderer!;
     if (!menus) menus = createMenus($('#menus'), {
       game: () => game!, audio,
-      onQuit: () => { game?.save(); menus?.close(); showTitle(); },
+      onQuit: () => {
+        game?.save(); menus?.close();
+        game = null; // senão o herói antigo seria gravado por cima do próximo espaço escolhido
+        showTitle();
+      },
       onQualityChange: (q) => { if (!game) return; game.data.settings.quality = q; game.save(); createRenderer(q); hud!.renderer = renderer!; },
       onFpsToggle: (s) => { fpsEl.style.display = s ? 'block' : 'none'; },
     });
@@ -105,7 +110,6 @@ function startGame(d: ReturnType<typeof newPlayerData>): void {
     bindAudio(game);
     audio.music(game.levelData.music);
     document.body.classList.add('em-jogo');
-    document.body.classList.toggle('touch', InputManager.isTouchDevice() || new URLSearchParams(location.search).has('touch'));
     $('#carregando').classList.remove('visivel');
     running = true; last = performance.now(); acc = 0;
     (window as unknown as { __game: Game }).__game = game;

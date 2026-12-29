@@ -1,6 +1,6 @@
 # Registro do projeto — Lâminas de Kardavel
 
-RPG de ação lateral 2.5D original em Babylon.js para Android/touch. Atualizado em 12/12/2026.
+RPG de ação lateral 2.5D original em Babylon.js para Android/touch. Atualizado em 28/12/2026.
 Branch de trabalho: `claude/project-thread-s4lc4g` (PR draft; não mesclado na `main`).
 
 ## Agentes e responsabilidades
@@ -44,20 +44,21 @@ O diretor técnico (sessão principal) definiu a arquitetura e os contratos (`sr
   em `public/assets/characters/{normal,elite,subboss,boss}`, integrados ao Babylon com hitbox da simulação intacta
   e modelo procedural como reserva (`?glb=0`). 18 bípedes com esqueleto e 8 animações; 6 quadrúpedes/insetos com
   esqueleto e clipe de andar; 5 sem rig possível (procedurais). Detalhes: `docs/PERSONAGENS_3D.md`.
+- **Caça aos bugs (28/12/2026)**: 22 correções, pendências e dúvidas de design em `docs/BUGS.md`.
 - **Desempenho**: ver `docs/PERFORMANCE.md`. **Android**: ver `docs/ANDROID.md`.
 
 ## Testes realizados (12/12/2026)
 | Suite | Comando | Resultado |
 |---|---|---|
 | Tipos | `npm run typecheck` | sem erros |
-| Unitários (simulação + áudio) | `npm test` | 81/81 |
-| E2E no navegador (4 classes, 7 fases, chefe com GLB, touch, save) | `npm run build && npm run e2e` | 32/32 (13/12) |
+| Unitários (simulação + áudio + regressões) | `npm test` | 105/105 (28/12) |
+| E2E no navegador (4 classes, 7 fases, chefe com GLB, touch, save) | `npm run build && npm run e2e` | 32/32 (28/12) |
+| Regressões no navegador | `npm run build && npm run e2e:bugs` | 12/12 (28/12) |
 | Menus (todas as telas, desktop 1280×720 e celular 844×390) | script Playwright manual | sem erros de console; missão aceita; compra efetuada |
 | Benchmark | `npm run bench` | sem erros; números em `docs/PERFORMANCE.md` |
 
 ## Em andamento / próximas tarefas
-1. Personagens 3D: inimigos completos; herói Guerreiro com modelo GLB próprio (14/12, movimentos procedurais mantidos). Falta o mesmo para os outros heróis (1 draw call com esqueleto) e reduzir o custo de CPU
-   das animações (pausar inimigos fora da tela).
+1. Personagens 3D: inimigos completos; herói Guerreiro com modelo GLB próprio (14/12, movimentos procedurais mantidos). Falta o mesmo para os outros heróis (1 draw call com esqueleto).
 2. Teste em aparelho Android real e geração de APK com Capacitor (exige Android SDK).
 3. Balanceamento fino de dano/XP após sessões de jogo reais.
 4. Mais conteúdo: classes extras (a estrutura de `ClassDef` aceita novas), mais regiões e missões.

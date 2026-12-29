@@ -11,6 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "node tests/e2e/smoke.mjs",
+    "e2e:bugs": "node tests/e2e/regressao.mjs",
     "bench": "node tests/e2e/bench.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android"

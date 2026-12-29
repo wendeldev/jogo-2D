@@ -40,12 +40,15 @@ async function session(cls, opts = {}) {
 }
 const state = (page) => page.evaluate(() => { const g = window.__game; return { x: g.player.body.x, y: g.player.body.y, hp: g.player.hp, level: g.data.levelId, kills: g.data.stats.kills, xp: g.data.xp, lv: g.data.level, dead: g.player.dead, enemies: g.world.enemies.filter((e) => !e.dead).length }; });
 
+/** Espera segundos de simulação: em máquina lenta o jogo limita os passos por quadro e anda menos que o relógio. */
+const tempoDeJogo = async (page, s) => { const t = await page.evaluate(() => window.__game.world.time); await page.waitForFunction((f) => window.__game.world.time >= f, t + s, { timeout: 30000 }); };
+
 try {
   // 1) cada classe: anda, pula, ataca, usa habilidade
   for (const cls of ['guerreiro', 'mago', 'arqueiro', 'assassino']) {
     const { ctx, page, errors } = await session(cls, { fase: 'bosque_1' });
     const s0 = await state(page);
-    await page.keyboard.down('d'); await page.waitForTimeout(1200); await page.keyboard.up('d');
+    await page.keyboard.down('d'); await tempoDeJogo(page, 1.2); await page.keyboard.up('d');
     const s1 = await state(page);
     ok(`${cls}: move para a direita`, s1.x > s0.x + 3, `${s0.x.toFixed(1)} → ${s1.x.toFixed(1)}`);
     await page.keyboard.press('Space'); await page.waitForTimeout(150);
@@ -111,7 +114,7 @@ try {
     // arrasto do joystick por eventos de ponteiro
     await page.dispatchEvent('.t-zona-stick', 'pointerdown', { pointerId: 7, clientX: cx, clientY: cy, pointerType: 'touch', isPrimary: true });
     await page.dispatchEvent('.t-zona-stick', 'pointermove', { pointerId: 7, clientX: cx + 60, clientY: cy, pointerType: 'touch' });
-    await page.waitForTimeout(1000);
+    await tempoDeJogo(page, 1);
     await page.dispatchEvent('.t-zona-stick', 'pointerup', { pointerId: 7, clientX: cx + 60, clientY: cy, pointerType: 'touch' });
     const s1 = await state(page);
     ok('touch: joystick move o personagem', s1.x > s0.x + 2, `${s0.x.toFixed(1)} → ${s1.x.toFixed(1)}`);
