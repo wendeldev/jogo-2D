@@ -101,19 +101,20 @@ function spec(e: Enemy, mult: number, a?: EnemyAttack, kb = 6, kbY = 5): HitSpec
 
 function patrol(w: World, e: Enemy, speed: number, dt: number): void {
   const b = e.body;
-  if (e.def.flying) { hover(e, dt, 0); b.vx = e.patrolDir * speed * 0.6; if (Math.abs(b.x - e.homeX) > 4) e.patrolDir = b.x > e.homeX ? -1 : 1; e.facing = e.patrolDir; e.setState('walk'); return; }
+  if (e.def.flying) { hover(e, dt, e.homeY); b.vx = e.patrolDir * speed * 0.6; if (Math.abs(b.x - e.homeX) > 4) e.patrolDir = b.x > e.homeX ? -1 : 1; e.facing = e.patrolDir; e.setState('walk'); return; }
   if (e.def.ai === 'ranged' || e.def.ai === 'caster') { b.vx = 0; e.setState('idle'); return; }
   const ahead = b.x + e.patrolDir * (b.w / 2 + 0.4);
   const ledge = b.onGround && w.groundAt(ahead, b.y + 0.2) < b.y - 1.2;
-  if (ledge || b.hitWallL || b.hitWallR || Math.abs(b.x - e.homeX) > 5) e.patrolDir = (e.patrolDir * -1) as 1 | -1;
+  if (ledge || b.hitWallL || b.hitWallR) e.patrolDir = (e.patrolDir * -1) as 1 | -1;
+  else if (Math.abs(b.x - e.homeX) > 5) e.patrolDir = b.x > e.homeX ? -1 : 1; // longe de casa: volta (sem inverter a cada quadro)
   b.vx = e.patrolDir * speed; e.facing = e.patrolDir;
   e.setState(Math.abs(b.vx) > 0.1 ? 'walk' : 'idle');
 }
 
-function hover(e: Enemy, dt: number, targetY: number | null): void {
+function hover(e: Enemy, dt: number, targetY: number): void {
   e.hoverPhase += dt * 2.2;
   const b = e.body;
-  if (targetY !== null) b.vy += ((targetY - b.y) * 2.5 - b.vy) * Math.min(1, dt * 3);
+  b.vy += ((targetY - b.y) * 2.5 - b.vy) * Math.min(1, dt * 3);
   b.vy += Math.sin(e.hoverPhase) * 0.6 * dt * 10 * 0.1;
 }
 
@@ -185,7 +186,7 @@ function startAttack(w: World, e: Enemy, a: EnemyAttack): void {
   e.comboIndex = (e.comboIndex + 1) % 3;
   w.events.emit({ type: 'sfx', name: isCast ? 'enemy_cast' : 'enemy_attack' });
   // telegrafias
-  const gy = (x: number) => w.groundAt(x, p.y + 1);
+  const gy = (x: number) => { const g = w.groundAt(x, p.y + 1); return g === -Infinity ? p.y : g; }; // sobre abismo não há chão
   switch (a.kind) {
     case 'aoe': { const r = a.radius ?? 1.5; (e as any)._target = { x: p.x, y: gy(p.x) }; w.telegraph(p.x, gy(p.x) + r / 2, r * 2, r, a.windup); break; }
     case 'melee': { const ww = a.w ?? 1.5; w.telegraph(b.x + e.facing * (b.w / 2 + ww / 2), b.y + (a.h ?? 1.4) / 2, ww, a.h ?? 1.4, a.windup); break; }
@@ -197,7 +198,7 @@ function startAttack(w: World, e: Enemy, a: EnemyAttack): void {
       const n = a.count ?? 5; const r = a.radius ?? 1.2;
       for (let i = 0; i < n; i++) {
         const x = i === 0 ? p.x : p.x + w.rng.range(-a.range * 0.45, a.range * 0.45);
-        const y = gy(x); if (y === -Infinity) continue;
+        const y = w.groundAt(x, p.y + 1); if (y === -Infinity) continue;
         pts.push({ x, y }); w.telegraph(x, y + r / 2, r * 2, r, a.windup + i * 0.12);
       }
       (e as any)._rain = pts; break;
@@ -252,7 +253,7 @@ function executeAttack(w: World, e: Enemy, a: EnemyAttack): void {
     case 'slam': {
       const t = (e as any)._target ?? { x: p.x }; e.ai = 'hop'; e.aiTime = 0; e.setState('jump');
       const tt = 0.7; b.vx = (t.x - b.x) / tt; b.vy = 34 * tt / 2 * 1.0;
-      if (e.def.flying) { b.x = t.x; b.y = w.groundAt(t.x, b.y + 3); landSlam(w, e); e.ai = 'recover'; }
+      if (e.def.flying) { b.x = t.x; b.y = Math.max(0, w.groundAt(t.x, b.y + 3)); landSlam(w, e); e.ai = 'recover'; }
       break;
     }
     case 'summon': {
@@ -278,6 +279,7 @@ function executeAttack(w: World, e: Enemy, a: EnemyAttack): void {
       const pts: { x: number; y: number }[] = (e as any)._rain ?? [];
       const r = a.radius ?? 1.2;
       pts.forEach((pt, i) => w.addTimer(i * 0.12, () => {
+        if (e.dead) return;
         w.addStrike({ shape: 'circle', x: pt.x, y: pt.y + r * 0.5, w: 0, h: 0, r, time: 0.12, spec: sp });
         w.events.emit({ type: 'fx', name: a.visual ?? 'meteoro', x: pt.x, y: pt.y, radius: r });
         if (i % 2 === 0) w.events.emit({ type: 'sfx', name: a.element === 'fogo' ? 'meteor' : 'explosion' });
@@ -305,10 +307,17 @@ function landSlam(w: World, e: Enemy): void {
 function reappear(w: World, e: Enemy): void {
   const p = w.player.body; const b = e.body;
   const side = w.rng.chance(0.5) ? 1 : -1;
-  let nx = p.x + side * w.rng.range(3, 5);
+  const off = w.rng.range(3, 5);
   const arena = w.level.boss?.arena;
-  if (e.isBoss && arena) nx = Math.max(arena.x + 2, Math.min(arena.x + arena.w - 2, nx));
-  nx = Math.max(2, Math.min(w.level.width - 2, nx));
+  const at = (d: number) => {
+    let x = p.x + d;
+    if (e.isBoss && arena) x = Math.max(arena.x + 2, Math.min(arena.x + arena.w - 2, x));
+    return Math.max(2, Math.min(w.level.width - 2, x));
+  };
+  // quem anda no chão não pode reaparecer sobre um abismo: tenta o outro lado e, por fim, fica onde está
+  const half = b.w / 2;
+  const firm = (x: number) => e.def.flying || [x - half, x, x + half].every((q) => w.groundAt(q, p.y + 4) !== -Infinity);
+  const nx = [at(side * off), at(-side * off), at(side * (off + 4)), at(-side * (off + 4))].find(firm) ?? b.x;
   const g = w.groundAt(nx, p.y + 4);
   b.x = nx; b.y = e.def.flying ? Math.max(g, p.y) + 2 : (g === -Infinity ? p.y : g) + 0.05; b.vx = 0; b.vy = 0;
   e.facing = p.x >= b.x ? 1 : -1;

@@ -1,5 +1,8 @@
 import { emptyInput, type InputState } from '../sim/player';
 
+/** Números pela posição física: com Shift (defesa) segurado, e.key vira '!' e a tecla '1' falhava ou ficava presa. */
+function keyName(e: KeyboardEvent): string { return /^Digit\d$/.test(e.code) ? e.code.slice(5) : e.key.toLowerCase(); }
+
 /**
  * Entrada unificada: teclado, controles touch (joystick virtual + botões) e gamepad.
  * Tudo é combinado num único InputState consumido pela simulação.
@@ -19,12 +22,12 @@ export class InputManager {
     this.touchRoot = touchRoot;
     addEventListener('keydown', (e) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-      const k = e.key.toLowerCase();
+      const k = keyName(e);
       if (['escape', 'tab', 'i', 'k', 'm', 'j', 'c', 'p'].includes(k) && !e.repeat) { this.onMenuKey(k); if (k === 'tab') e.preventDefault(); }
       this.keys.add(k);
       if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
     });
-    addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
+    addEventListener('keyup', (e) => this.keys.delete(keyName(e)));
     addEventListener('blur', () => { this.keys.clear(); this.resetTouch(); });
     this.buildTouch();
   }
@@ -32,7 +35,7 @@ export class InputManager {
   /** Mostra controles touch quando o dispositivo tem toque (ou forçado). */
   static isTouchDevice(): boolean { return matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; }
 
-  private resetTouch(): void { this.touch = emptyInput(); this.stickId = null; this.buttonPointers.clear(); this.knobEl.style.transform = 'translate(-50%,-50%)'; this.stickEl.classList.remove('ativo'); }
+  private resetTouch(): void { this.touch = emptyInput(); this.stickId = null; this.buttonPointers.clear(); this.knobEl.style.transform = 'translate(-50%,-50%)'; this.stickEl.classList.remove('ativo'); this.touchRoot.querySelectorAll('.press').forEach((b) => b.classList.remove('press')); }
 
   private buildTouch(): void {
     const r = this.touchRoot;
@@ -76,7 +79,7 @@ export class InputManager {
       this.stickId = null; this.touch.moveX = 0; this.touch.down = false; this.touch.up = false;
       this.knobEl.style.transform = 'translate(-50%,-50%)'; this.stickEl.classList.remove('ativo');
     };
-    zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+    zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end); zone.addEventListener('lostpointercapture', end);
 
     r.querySelectorAll<HTMLButtonElement>('.t-btn').forEach((btn) => {
       const b = btn.dataset.b!;

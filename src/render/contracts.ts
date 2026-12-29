@@ -41,6 +41,8 @@ export interface HumanoidRig {
 export interface MonsterRig {
   root: TransformNode;
   update(dt: number, pose: PoseInput & { telegraph: number; phase: number }): void; // telegraph 0..1 = carregando ataque
+  /** Fora da tela: pausa as animações (o próximo update retoma). */
+  sleep?(): void;
   meshes(): AbstractMesh[];
   dispose(): void;
 }

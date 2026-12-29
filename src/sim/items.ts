@@ -44,12 +44,11 @@ export function createItem(baseId: string, r: Rng, opts: { rarity?: Rarity; leve
   if (base.kind === 'equip' && !base.unique) {
     const n = RARITY_INFO[inst.rarity].affixes;
     const pool = AFFIXES.filter((a) => !a.slots || (base.slot && a.slots.includes(base.slot)));
-    const used = new Set<string>();
     const names: string[] = [];
     for (let i = 0; i < n && pool.length; i++) {
-      const a = r.pick(pool);
-      if (used.has(a.name)) continue;
-      used.add(a.name); names.push(a.name);
+      // sorteia sem reposição: repetir um afixo deixava o item com menos atributos que a raridade promete
+      const a = pool.splice(Math.floor(r.next() * pool.length), 1)[0];
+      names.push(a.name);
       addMods(inst.affixes, a.gen(inst.level, r));
     }
     if (names.length) inst.name = `${base.name} ${names[0]}`;
@@ -105,6 +104,10 @@ export function addItem(inv: Inventory, inst: ItemInstance): boolean {
   const base = baseOf(inst);
   if (base.stack && base.stack > 1) {
     let qty = inst.qty;
+    // tudo ou nada: uma entrada parcial entregaria itens de graça (loja) ou duplicados (coleta)
+    let room = (inv.capacity - inv.items.length) * base.stack;
+    for (const it of inv.items) if (it.baseId === inst.baseId) room += Math.max(0, base.stack - it.qty);
+    if (room < qty) return false;
     for (const it of inv.items) {
       if (it.baseId !== inst.baseId || it.qty >= base.stack) continue;
       const add = Math.min(qty, base.stack - it.qty); it.qty += add; qty -= add;

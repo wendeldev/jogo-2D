@@ -18,9 +18,12 @@ button { font: inherit; color: inherit; }
 .btn:disabled { opacity: .45; cursor: default; }
 
 /* ---------------- telas */
-.tela { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 50; padding: 20px;
+.tela { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; gap: 18px; z-index: 50; padding: 20px;
   background: radial-gradient(ellipse at 50% 30%, #2a2140 0%, #121524 55%, #07080e 100%); overflow-y: auto; }
 .tela.visivel { display: flex; }
+/* centraliza com margem automática: se o conteúdo não couber (celular deitado), o topo continua alcançável pela rolagem */
+.tela > :first-child, #criar > h1:first-child { margin-top: auto; }
+.tela > :last-child { margin-bottom: auto; }
 .logo { text-align: center; line-height: 1; }
 .logo span { display: block; letter-spacing: 8px; color: var(--suave); font-size: clamp(14px, 2.4vw, 20px); }
 .logo b { display: block; font-size: clamp(40px, 9vw, 84px); letter-spacing: 6px; color: var(--ouro); text-shadow: 0 0 24px rgba(224, 184, 88, .45), 0 4px 0 #3a2a10; font-family: Georgia, 'Times New Roman', serif; }
@@ -32,6 +35,7 @@ button { font: inherit; color: inherit; }
 .slot.vazio { opacity: .85; border-style: dashed; }
 .dica { color: var(--suave); font-size: 12px; max-width: 640px; text-align: center; }
 body.touch .dica { display: none; }
+body.touch #slots { margin-bottom: auto; }
 #criar h1 { margin: 0; color: var(--ouro); font-family: Georgia, serif; }
 #classes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; width: min(980px, 96vw); }
 .classe { text-align: left; background: var(--painel); border: 2px solid var(--borda); border-radius: 12px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
@@ -128,6 +132,10 @@ body.em-jogo.touch #touch { display: block; }
 .t-interagir { position: fixed; right: calc(300px + var(--seguro-dir)); bottom: calc(40px + var(--seguro-baixo)); width: 64px; height: 64px; display: none; border-color: var(--ouro); animation: pulsa 1.2s infinite; }
 .t-interagir.visivel { display: flex; }
 @media (max-height: 420px) {
+  .tela { gap: 10px; padding: 10px 20px; }
+  .logo b { font-size: 40px; }
+  .slot { padding: 7px 12px; }
+  #slots { gap: 6px; }
   .t-botoes { transform: scale(.82); transform-origin: right bottom; }
   .h-missao { display: none; }
   .h-mini { width: 130px; }

@@ -43,6 +43,7 @@ export function setCharacterModelsEnabled(v: boolean): void { enabled = v; }
 
 const cache = new Map<string, Promise<AssetContainer | null>>();
 const ready = new Map<string, AssetContainer>();
+const watched = new WeakSet<Scene>();
 
 export function modelInfo(id: string): CharacterModelInfo | undefined {
   return enabled ? CHARACTER_MODELS[id] : undefined;
@@ -56,8 +57,15 @@ export function loadCharacterModel(scene: Scene, id: string): Promise<AssetConta
   let p = cache.get(key);
   if (!p) {
     ensureLoader();
+    if (!watched.has(scene)) {
+      watched.add(scene);
+      // cena descartada (troca de qualidade, novo jogo): solta os modelos dela
+      const uid = `${scene.uid}:`;
+      scene.onDisposeObservable.addOnce(() => { for (const m of [cache, ready]) for (const k of [...m.keys()]) if (k.startsWith(uid)) m.delete(k); });
+    }
     p = LoadAssetContainerAsync(base + info.file, scene, { pluginExtension: '.glb' })
       .then((c) => {
+        if (scene.isDisposed) { c.dispose(); return null; }
         // materiais: a cena usa luz simples; evita brilho especular exagerado do PBR em telas pequenas
         for (const m of c.materials) {
           const pm = m as unknown as { metallic?: number; roughness?: number; environmentIntensity?: number };
@@ -69,7 +77,7 @@ export function loadCharacterModel(scene: Scene, id: string): Promise<AssetConta
         return c;
       })
       .catch((err) => {
-        console.warn(`[glb] falha ao carregar ${info.file}`, err);
+        if (!scene.isDisposed) console.warn(`[glb] falha ao carregar ${info.file}`, err);
         return null;
       });
     cache.set(key, p);

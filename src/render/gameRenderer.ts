@@ -70,8 +70,10 @@ export class GameRenderer {
     const bagMat = new StandardMaterial('bagMat', this.scene); bagMat.diffuseColor = new Color3(0.6, 0.45, 0.3); bagMat.specularColor = Color3.Black();
     this.bagProto = MeshBuilder.CreatePolyhedron('bag', { type: 1, size: 0.22 }, this.scene); this.bagProto.material = bagMat; this.bagProto.setEnabled(false);
     this.unsub = game.events.on((e) => this.onEvent(e));
-    window.addEventListener('resize', () => this.engine.resize());
+    window.addEventListener('resize', this.onResize);
   }
+
+  private onResize = (): void => { this.engine.resize(); };
 
   setGame(game: Game): void { this.unsub(); this.game = game; this.unsub = game.events.on((e) => this.onEvent(e)); this.worldUid = -1; }
 
@@ -100,6 +102,9 @@ export class GameRenderer {
     // modelos GLB dos inimigos desta fase (e das invocações dos chefes) começam a carregar já
     void preloadCharacterModels(this.scene, w.enemies.flatMap((e) => [e.def.id, ...e.def.attacks.map((a) => a.summon).filter((x): x is string => !!x)]));
     for (const c of w.chests) if (c.opened) this.env.openChest(c.id);
+    // paredes já quebradas nesta visita (renderizador recriado) e descarte de avisos da fase anterior
+    this.brokenQueue.length = 0;
+    w.grid.solids.forEach((s, i) => { if (s.kind === 'breakable' && (s.hp ?? 0) <= 0) this.env!.breakSolid(s.id ?? i); });
     for (const [id, locked] of Object.entries(w.portalsLocked)) this.env.setPortalLocked(id, locked);
     for (const n of level.npcs) {
       const def = NPCS[n.npc];
@@ -176,7 +181,7 @@ export class GameRenderer {
       }
       const visible = Math.abs(e.body.x - this.camX) < 30 && (e as Enemy).ai !== 'hidden';
       rig.root.setEnabled(visible);
-      if (!visible) continue;
+      if (!visible) { rig.sleep?.(); continue; }
       rig.root.position.set(e.body.x, e.body.y, 0);
       rig.update(dt, { ...this.pose(e, null), telegraph: e.telegraph, phase: e.phase });
     }
@@ -279,7 +284,7 @@ export class GameRenderer {
     return { x: v.x * scale, y: v.y * scale };
   }
 
-  dispose(): void { this.unsub(); this.scene.dispose(); this.engine.dispose(); }
+  dispose(): void { this.unsub(); window.removeEventListener('resize', this.onResize); this.fx.dispose(); this.env?.dispose(); this.env = null; this.scene.dispose(); this.engine.dispose(); }
 }
 
 export { TransformNode };
