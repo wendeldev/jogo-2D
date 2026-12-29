@@ -197,6 +197,8 @@ describe('campanha', () => {
       if (g.world.boss) { g.world.kill(g.world.boss); expect(g.world.portalsLocked.saida, id).toBe(false); }
       for (let i = 0; i < 60 * 180 && !chegou; i++) {
         const b = g.player.body; g.player.hp = g.player.stats.maxHp; g.player.statuses = [];
+        // só o caminho interessa aqui: o robô não luta e, levando dano, seria jogado para trás sem fim por dezenas de inimigos
+        g.player.invuln = 1;
         if (b.x > xMax + 0.05) { xMax = b.x; preso = 0; } else preso++;
         const buraco = b.onGround && g.world.groundAt(b.x + 1, b.y + 0.3) < b.y - 3;
         const pular = buraco || preso > 5 || b.vy > 0.5;
