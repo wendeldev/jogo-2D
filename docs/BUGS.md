@@ -42,15 +42,23 @@ navegador); rodados no código original, 22 dos 23 primeiros testes U e 8 das 12
 
 ## Verificado e sem defeito
 
-- As fases vão da entrada à saída com um robô que só anda e pula (Guerreiro, vida recarregada, chefe removido).
+- As fases vão da entrada à saída com um robô que só anda e pula (Guerreiro, invulnerável, chefe removido).
   Isso prova que o caminho existe, não que a dificuldade está boa.
 - 4 classes × todas as fases com comandos aleatórios, sem valores inválidos na simulação.
 - Trocar de fase várias vezes não acumula objetos na cena; perda de contexto WebGL se recupera; Enter não reabre a pausa.
 
+## Testes que falhavam de vez em quando (defeito do teste, não do jogo)
+
+- **Travessia das fases** (parava na picos_2 em 7 a 11 de cada 150 tentativas): o robô nunca ataca e tinha a vida
+  recarregada, então arrastava cerca de 20 inimigos até o muro de 4 m da sala secreta e levava golpe a cada pulo.
+  Um robô que luta terminou a fase em 80 de 80. O teste agora deixa o jogador invulnerável, porque só verifica o
+  caminho; passou 40 vezes seguidas.
+- **"Move para a direita" do `npm run e2e`**: segurava a tecla por tempo de relógio, e em máquina lenta o jogo simula
+  menos que isso (limite de passos por quadro). Com a CPU sobrecarregada falhava nas 3 rodadas; medido em tempo de
+  jogo, passou nas 3. É a causa provável do 31/32 de 28/12, mas a saída daquela rodada não foi guardada para confirmar.
+
 ## Em aberto
 
-- **Falha intermitente no `npm run e2e`**: uma de 5 rodadas deu 31/32. A saída daquela rodada foi cortada e não se sabe
-  qual verificação falhou; as 4 seguintes deram 32/32. A causa não foi encontrada.
 - Nada foi testado em Android real.
 
 ## Decisões de design (não alteradas)

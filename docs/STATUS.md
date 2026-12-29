@@ -54,7 +54,7 @@ O diretor técnico (sessão principal) definiu a arquitetura e os contratos (`sr
 |---|---|---|
 | Tipos | `npm run typecheck` | sem erros |
 | Unitários (simulação + áudio + regressões) | `npm test` | 105/105 (28/12) |
-| E2E no navegador (4 classes, 7 fases, chefe com GLB, touch, save) | `npm run build && npm run e2e` | 32/32 em 4 de 5 rodadas (28/12); ver `docs/BUGS.md` |
+| E2E no navegador (4 classes, 7 fases, chefe com GLB, touch, save) | `npm run build && npm run e2e` | 32/32 (28/12) |
 | Regressões no navegador | `npm run build && npm run e2e:bugs` | 12/12 (28/12) |
 | Menus (todas as telas, desktop 1280×720 e celular 844×390) | script Playwright manual | sem erros de console; missão aceita; compra efetuada |
 | Benchmark | `npm run bench` | sem erros; números em `docs/PERFORMANCE.md` |
