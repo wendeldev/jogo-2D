@@ -45,6 +45,8 @@ O diretor técnico (sessão principal) definiu a arquitetura e os contratos (`sr
   e modelo procedural como reserva (`?glb=0`). 18 bípedes com esqueleto e 8 animações; 6 quadrúpedes/insetos com
   esqueleto e clipe de andar; 5 sem rig possível (procedurais). Detalhes: `docs/PERSONAGENS_3D.md`.
 - **Caça aos bugs (28/12/2026)**: 22 correções, pendências e dúvidas de design em `docs/BUGS.md`.
+- **Direção de arte (29/12/2026)**: 4 heróis e 7 NPCs com modelo próprio, 7 inimigos refeitos, mudança visual por fase dos chefes,
+  peças/marcos/portais por região e mapa ilustrado. Regras em `docs/DIRECAO_DE_ARTE.md`; agente em `.claude/agents/designer-jogo.md`.
 - **Desempenho**: ver `docs/PERFORMANCE.md`. **Android**: ver `docs/ANDROID.md`.
 
 ## Testes realizados (12/12/2026)

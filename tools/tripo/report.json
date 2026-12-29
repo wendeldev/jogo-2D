@@ -213,17 +213,17 @@
     "name": "Turbilhão Vivo",
     "tier": "normal",
     "file": "assets/characters/normal/elemental_vento.glb",
-    "kb": 292,
-    "tris": 6613,
+    "kb": 157,
+    "tris": 5942,
     "texture": 1024,
     "target": {
       "w": 1.1,
       "h": 2
     },
     "measured": {
-      "x": 1.031,
+      "x": 1.969,
       "y": 2,
-      "z": 1.846
+      "z": 1.887
     },
     "skinned": false,
     "animations": []
@@ -254,22 +254,20 @@
     "name": "Escorpião das Dunas",
     "tier": "normal",
     "file": "assets/characters/normal/escorpiao.glb",
-    "kb": 367,
-    "tris": 6338,
+    "kb": 169,
+    "tris": 6071,
     "texture": 1024,
     "target": {
       "w": 1.7,
       "h": 1
     },
     "measured": {
-      "x": 1.098,
+      "x": 1.168,
       "y": 1,
-      "z": 1.064
+      "z": 0.857
     },
-    "skinned": true,
-    "animations": [
-      "walk"
-    ]
+    "skinned": false,
+    "animations": []
   },
   "espectro_vela": {
     "name": "Velador Espectral",
@@ -322,17 +320,17 @@
     "name": "Lanceiro",
     "tier": "normal",
     "file": "assets/characters/normal/esq_lanceiro.glb",
-    "kb": 696,
-    "tris": 6406,
+    "kb": 553,
+    "tris": 5938,
     "texture": 1024,
     "target": {
       "w": 1,
       "h": 1.8
     },
     "measured": {
-      "x": 1.314,
+      "x": 1.07,
       "y": 1.8,
-      "z": 1.814
+      "z": 1.387
     },
     "skinned": true,
     "animations": [
@@ -344,8 +342,7 @@
       "cast",
       "hurt",
       "death"
-    ],
-    "yaw": 2.6704
+    ]
   },
   "fada_sombria": {
     "name": "Fada do Crepúsculo",
@@ -379,17 +376,17 @@
     "name": "Lamentador",
     "tier": "normal",
     "file": "assets/characters/normal/fantasma.glb",
-    "kb": 211,
-    "tris": 5148,
+    "kb": 101,
+    "tris": 5506,
     "texture": 1024,
     "target": {
       "w": 1,
       "h": 1.4
     },
     "measured": {
-      "x": 0.965,
+      "x": 1.032,
       "y": 1.4,
-      "z": 1.11
+      "z": 1.036
     },
     "skinned": false,
     "animations": []
@@ -426,17 +423,17 @@
     "name": "Golem de Quartzo",
     "tier": "normal",
     "file": "assets/characters/normal/golem_cristal.glb",
-    "kb": 541,
-    "tris": 6082,
+    "kb": 579,
+    "tris": 5722,
     "texture": 1024,
     "target": {
       "w": 1.6,
       "h": 2.2
     },
     "measured": {
-      "x": 0.846,
+      "x": 1.681,
       "y": 2.2,
-      "z": 2.457
+      "z": 2.446
     },
     "skinned": true,
     "animations": [
@@ -626,17 +623,17 @@
     "name": "Embalsamado",
     "tier": "normal",
     "file": "assets/characters/normal/mumia.glb",
-    "kb": 704,
-    "tris": 6380,
+    "kb": 570,
+    "tris": 5676,
     "texture": 1024,
     "target": {
       "w": 1,
       "h": 1.9
     },
     "measured": {
-      "x": 0.771,
+      "x": 0.758,
       "y": 1.9,
-      "z": 1.276
+      "z": 1.829
     },
     "skinned": true,
     "animations": [
@@ -753,17 +750,17 @@
     "name": "Anciã Oriana",
     "tier": "npc",
     "file": "assets/characters/npc/npc_oriana.glb",
-    "kb": 168,
-    "tris": 4643,
+    "kb": 155,
+    "tris": 5062,
     "texture": 1024,
     "target": {
       "w": 0.8,
       "h": 1.4
     },
     "measured": {
-      "x": 0.845,
+      "x": 0.983,
       "y": 1.4,
-      "z": 1.359
+      "z": 1.185
     },
     "skinned": true,
     "animations": [],
@@ -813,17 +810,17 @@
     "name": "Ossada Rastejante",
     "tier": "normal",
     "file": "assets/characters/normal/ossada_menor.glb",
-    "kb": 698,
-    "tris": 6486,
+    "kb": 542,
+    "tris": 5591,
     "texture": 1024,
     "target": {
       "w": 0.9,
       "h": 1.3
     },
     "measured": {
-      "x": 1.585,
+      "x": 0.961,
       "y": 1.3,
-      "z": 0.671
+      "z": 1.238
     },
     "skinned": true,
     "animations": [
@@ -835,8 +832,7 @@
       "cast",
       "hurt",
       "death"
-    ],
-    "yaw": 1.3265
+    ]
   },
   "rainha_ataduras": {
     "name": "Nefer-Sa",

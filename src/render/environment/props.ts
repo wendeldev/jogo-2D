@@ -189,8 +189,11 @@ function buildProto(scene: Scene, type: DecorType, gv: number, th: ThemeDef, r: 
       S(box(w + 0.3, 0.18, 0.12), shade(wood, 0.7), [0, 2.2, -d / 2 - 0.12]);
       // empena triangular voltada para a câmera + telhado de duas águas (cumeeira em z)
       const gable = MeshBuilder.CreateDisc('p', { radius: 1, tessellation: 3, sideOrientation: Mesh.DOUBLESIDE }, scene);
-      S(gable, plaster, [0, 4.0 + 0.5, -d / 2 - 0.1], [0, 0, Math.PI / 2], [1.2, (w + 0.2) / 1.732, 1]);
-      const half = w / 2 + 0.5, pitch = 0.62, rl = half / Math.cos(pitch);
+      const half = w / 2 + 0.5, pitch = 0.62;
+      // a empena vai até a cumeeira: sem isso sobra um vão por onde se vê o céu
+      const gh = Math.tan(pitch) * half;
+      S(gable, plaster, [0, 3.95 + gh / 3, -d / 2 - 0.1], [0, 0, Math.PI / 2], [gh / 1.5, (w + 0.2) / 1.732, 1]);
+      const rl = half / Math.cos(pitch);
       S(box(rl, 0.2, d + 1.0), roof, [-half / 2, 4.0 + Math.tan(pitch) * half / 2, 0], [0, 0, pitch], [1, 1, 1], 0.15);
       S(box(rl, 0.2, d + 1.0), shade(roof, 0.85), [half / 2, 4.0 + Math.tan(pitch) * half / 2, 0], [0, 0, -pitch], [1, 1, 1], 0.15);
       S(box(0.6, 1.6, 0.6), shade(stone, 0.8), [w * 0.28, 5.4, 0.6]);

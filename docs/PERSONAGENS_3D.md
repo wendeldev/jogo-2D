@@ -1,7 +1,7 @@
 # Personagens 3D (Tripo AI) — Lâminas de Kardavel
 
 Registro da geração dos 29 inimigos da tabela de tamanhos com o Tripo AI e da integração no Babylon.js.
-Atualizado em 13/12/2026.
+Atualizado em 29/12/2026 (ver "Rodada 3" no fim).
 
 ## Resumo
 
@@ -37,20 +37,20 @@ O perfil foi medido nos modelos estáticos (rodada 1); nos que ganharam esquelet
 | Fada do Crepúsculo | normal | `normal/fada_sombria.glb` | 587 | 6095 | 0.8 × 0.9 | 0.90 | 0.40 → 0.52 | esqueleto + 8 clipes |
 | Lobo de Cinzas | normal | `normal/lobo_cinza.glb` | 138 | 6308 | 1.4 × 0.9 | 0.90 | 1.51 → 1.40 | esqueleto + andar (resto procedural) |
 | Diabrete de Brasa | normal | `normal/diabrete.glb` | 531 | 6146 | 0.9 × 1 | 1.00 | 0.97 → 0.90 | esqueleto + 8 clipes |
-| Escorpião das Dunas | normal | `normal/escorpiao.glb` | 367 | 6338 | 1.7 × 1 | 1.00 | 1.10 → 1.43 | esqueleto + andar (resto procedural) |
+| Escorpião das Dunas | normal | `normal/escorpiao.glb` | 169 | 6071 | 1.7 × 1 | 1.00 | refeito na rodada 3 | estático + procedural |
 | Cão do Abismo | normal | `normal/cao_infernal.glb` | 321 | 6616 | 1.5 × 1 | 1.00 | 1.75 → 1.50 | esqueleto + andar (resto procedural) |
 | Javali Espinhento | normal | `normal/javali.glb` | 264 | 5361 | 1.5 × 1.1 | 1.10 | 1.57 → 1.50 | esqueleto + andar (resto procedural) |
 | Fungo Cuspidor | normal | `normal/cogumelo.glb` | 560 | 5666 | 0.9 × 1.2 | 1.20 | 0.73 → 0.90 | esqueleto + 8 clipes |
-| Ossada Rastejante | normal | `normal/ossada_menor.glb` | 698 | 6486 | 0.9 × 1.3 | 1.30 | 1.58 → 1.27 | esqueleto + 8 clipes |
-| Lamentador | normal | `normal/fantasma.glb` | 211 | 5148 | 1 × 1.4 | 1.40 | 0.96 → 1.00 | estático + procedural |
+| Ossada Rastejante | normal | `normal/ossada_menor.glb` | 542 | 5591 | 0.9 × 1.3 | 1.30 | refeito na rodada 3 | esqueleto + 8 clipes |
+| Lamentador | normal | `normal/fantasma.glb` | 101 | 5506 | 1 × 1.4 | 1.40 | refeito na rodada 3 | estático + procedural |
 | Carniçal | normal | `normal/carnical.glb` | 643 | 6038 | 1 × 1.8 | 1.80 | 1.17 → 1.00 | esqueleto + 8 clipes |
-| Lanceiro | normal | `normal/esq_lanceiro.glb` | 696 | 6406 | 1 × 1.8 | 1.80 | 1.31 → 1.05 | esqueleto + 8 clipes |
+| Lanceiro | normal | `normal/esq_lanceiro.glb` | 553 | 5938 | 1 × 1.8 | 1.80 | refeito na rodada 3 | esqueleto + 8 clipes |
 | Arqueiro | normal | `normal/esq_arqueiro.glb` | 668 | 5403 | 1 × 1.8 | 1.80 | 1.52 → 1.21 | esqueleto + 8 clipes |
-| Embalsamado | normal | `normal/mumia.glb` | 704 | 6380 | 1 × 1.9 | 1.90 | 0.77 → 1.00 | esqueleto + 8 clipes |
+| Embalsamado | normal | `normal/mumia.glb` | 570 | 5676 | 1 × 1.9 | 1.90 | refeito na rodada 3 | esqueleto + 8 clipes |
 | Sacerdote | normal | `normal/sacerdote.glb` | 679 | 6260 | 1 × 1.9 | 1.90 | 0.74 → 0.96 | esqueleto + 8 clipes |
 | Feiticeiro Rubro | normal | `normal/feiticeiro_rubro.glb` | 596 | 6107 | 1.1 × 2 | 2.00 | 1.63 → 1.30 | esqueleto + 8 clipes |
-| Turbilhão Vivo | normal | `normal/elemental_vento.glb` | 292 | 6613 | 1.1 × 2 | 2.00 | 1.03 → 1.10 | estático + procedural |
-| Golem de Quartzo | normal | `normal/golem_cristal.glb` | 541 | 6082 | 1.6 × 2.2 | 2.20 | 0.85 → 1.10 | esqueleto + 8 clipes |
+| Turbilhão Vivo | normal | `normal/elemental_vento.glb` | 157 | 5942 | 1.1 × 2 | 2.00 | refeito na rodada 3 | estático + procedural |
+| Golem de Quartzo | normal | `normal/golem_cristal.glb` | 579 | 5722 | 1.6 × 2.2 | 2.20 | refeito na rodada 3 | esqueleto + 8 clipes |
 | Grifo Trovejante | elite | `elite/grifo.glb` | 666 | 9273 | 2 × 1.8 | 1.80 | 2.27 → 2.00 | esqueleto + andar (resto procedural) |
 | Urso-Musgo Ancião | elite | `elite/urso_musgo.glb` | 829 | 7756 | 2 × 2 | 2.00 | 1.24 → 1.61 | esqueleto + 8 clipes |
 | Velador Espectral | elite | `elite/espectro_vela.glb` | 484 | 8527 | 1.2 × 2 | 2.00 | 1.70 → 1.36 | estático + procedural |
@@ -122,6 +122,14 @@ Desvios de largura que ficaram (o limite de ajuste evita deformar o modelo):
   amuleto) e o corpo procedural ficam ocultos enquanto o GLB está ativo. Hitbox, estados e lógica da classe não mudam.
 - Outras classes e NPCs continuam com o boneco procedural (`HERO_MODELS` em `humanoid.ts`). `?glb=0` volta ao boneco antigo.
 - Limitação visual conhecida: a cabeça/cabelo grandes do modelo podem cobrir a espada quando o golpe a leva para trás da cabeça.
+
+## Rodada 3 (29/12/2026, agente designer)
+- Novos: Mago, Arqueiro, Assassino e os 7 NPCs (pastas `hero/` e `npc/`), todos com `heroSkin.ts` (movimentos procedurais mantidos).
+- Refeitos: 7 inimigos (motivos em `docs/DIRECAO_DE_ARTE.md`). Total: 40 modelos, 18 MB.
+- `yaw` do Guerreiro corrigido: ele andava para um lado olhando para outro. Os braços dos heróis são alinhados ao repouso procedural.
+- `process.mjs --hold R`: prende a arma comprida ao osso da mão e mantém o braço na pose esculpida fora do ataque (usado no Lanceiro).
+- Escorpião sem esqueleto: o rig octópode deformava a cauda.
+- IDs: linhas `v2:`, `v2rig:` e `v2anim:` de `tools/tripo/ids.tsv` (gen dos heróis/NPCs não listado; vale o id do modelo rigado).
 
 ## Como refazer um modelo
 1. Exportar do Tripo (GLB, com as animações na ordem desejada) e baixar: `tools/tripo/fetch.sh <id> '<url>'`.
