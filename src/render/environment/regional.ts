@@ -6,6 +6,7 @@
 import { Color3, Mesh, MeshBuilder, Scene, Vector3 } from '../babylon';
 import type { LevelData, ThemeId } from '../../sim/types';
 import type { ThemeDef } from './themes';
+import { LIFT, loadScenery, placeScenery, sculpted } from './scenery';
 import { Rand, freezeMesh, hex, litMat, mix, paint, shade, unlitMat } from './util';
 
 type V3 = [number, number, number];
@@ -297,7 +298,8 @@ export function landmarkSpots(level: LevelData): [number, number][] {
 }
 
 /** Constrói e posiciona o marco da região. No covil há um só, atrás da arena; nas fases, um a cada ~55 m. */
-export function buildLandmarks(scene: Scene, level: LevelData, th: ThemeDef, maxLights: number): { dispose(): void } {
+export function buildLandmarks(scene: Scene, level: LevelData, th: ThemeDef, maxLights: number, cast: (m: Mesh) => void = () => {}): { dispose(): void } {
+  if (sculpted()) return sculptedLandmarks(scene, level, maxLights, cast);
   const fase = level.boss ? 2 : level.id.endsWith('_2') ? 1 : 0;
   const k = new PartKit(scene, th, new Rand(level.seed ^ 0x3a7));
   if (!buildLandmarkParts(k, level.theme, fase)) return { dispose() { /* vila: a torre já é o marco */ } };
@@ -317,4 +319,25 @@ export function buildLandmarks(scene: Scene, level: LevelData, th: ThemeDef, max
   }
   mat.freeze(); gmat.freeze();
   return { dispose() { for (const o of own.reverse()) o.dispose(); } };
+}
+
+/** Marcos esculpidos: [peça, escala, y, balança?] por região; as fases alternam a peça. */
+const MARCOS: Partial<Record<ThemeId, [string, number, number][]>> = {
+  bosque: [['bosque_arvore', 1.55, -1.3], ['bosque_ruina', 2.1, -1.2]],
+  catacumbas: [['cata_arco', 1.15, -1.2]],
+  dunas: [['dunas_colosso', 1.25, -1.2], ['dunas_templo', 0.95, -1.2]],
+  cidadela: [['cida_torre', 1, -1.2]],
+  picos: [['picos_ilha', 1.1, 4.2], ['picos_cristal', 2.4, -1.2]],
+};
+function sculptedLandmarks(scene: Scene, level: LevelData, maxLights: number, cast: (m: Mesh) => void): { dispose(): void } {
+  const lista = MARCOS[level.theme] ?? [], own: { dispose(): void }[] = []; let morto = false;
+  const ground = (x: number) => level.solids.reduce((h, s) => (s.kind === 'ground' && s.y === 0 && x >= s.x && x <= s.x + s.w ? s.h : h), 3);
+  const at = landmarkSpots(level);
+  lista.forEach(([id, k, dy], i) => {
+    const meus = at.filter((_, j) => (level.boss ? 0 : j) % lista.length === i); if (!meus.length) return;
+    const buf = new Float32Array(meus.length * 16);
+    meus.forEach(([x, s], j) => { const e = k * s; buf.set([e, 0, 0, 0, 0, e, 0, 0, 0, 0, e, 0, x, ground(x) + dy, 15.5, 1], j * 16); });
+    void loadScenery(scene, id).then((p) => { if (!p || morto) return; const m = placeScenery(p, 'env_mark_' + id, buf, null, maxLights, LIFT[level.theme]); cast(m); own.push(m); });
+  });
+  return { dispose() { morto = true; for (const o of own) o.dispose(); } };
 }

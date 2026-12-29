@@ -48,3 +48,17 @@ O Escorpião usa o modelo estático com movimento procedural: o rig octópode do
 | Picos Etéreos | cristal partido e eclipse |
 
 O mapa do mundo é uma ilustração (`src/ui/menus/telas/mapaArte.ts`), com cada região desenhada no próprio tema.
+
+## Cenário esculpido (29/12/2026)
+O fundo e o chão usam as mesmas peças que o jogador vê de perto, então perto e longe têm o mesmo traço.
+
+1. **Peças:** 26 modelos do Tripo em `public/assets/scenery/*.glb` (ids em `tools/cenario/ids.tsv`, altura em metros em `pecas.json`). Preparo: `node tools/cenario/processar.mjs`.
+2. **Perto:** `props.ts` (`PECAS`), `regional.ts` (`MARCOS`) e as plataformas em `terrain.ts` desenham as peças com thin instances.
+3. **Longe:** `dev/assar.ts` monta 3 camadas por região (64, 128 e 256 m) com relevo, sombra e névoa, e grava texturas que repetem sem emenda. Cada camada custa 1 draw call.
+4. **Chão:** frente feita com as rochas da região, borda pendente (capim, neve, areia ou pedra), moitas e piso pintado (`tools/cenario/pintura.py`, que também pinta os céus).
+
+Para refazer: `npx vite`, `node tools/cenario/assar.cjs <pasta> [tema:alvo]`, `python3 tools/cenario/fechar.py <pasta>`.
+Na bancada, `dev/environment.html?level=bosque_1&x=40` mostra a fase e `dev/pecas.html?ids=vila_casa` mostra a peça. `?glb=0` volta ao cenário procedural.
+
+**Regras:** o fundo é sempre mais claro e menos contrastado que o plano de jogo; moitas não nascem na faixa em que se luta; cada região usa só as próprias peças.
+**Ainda procedurais** (com relevo pintado por cima): cactos, obeliscos, colunas, lápides, cercas, placas, pinheiros dos Picos, gárgulas e fogueiras.

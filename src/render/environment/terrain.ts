@@ -10,6 +10,7 @@ import type { ThemeDef } from './themes';
 import {
   brickTexture, glowCrackTexture, lavaTexture, platformTexture, poisonTexture, strataTexture, topTexture,
 } from './textures';
+import { LIFT, PREFIX, loadScenery, placeScenery, sceneryTexture, sculpted } from './scenery';
 import { Geo, Rand, freezeMesh, hex, litMat, mix, noise1, shade, unlitMat } from './util';
 
 /** Profundidade dos blocos de chão (frente → fundo). */
@@ -30,30 +31,32 @@ export interface TerrainHandle {
 
 interface Debris { m: AbstractMesh; vx: number; vy: number; vz: number; rx: number; life: number }
 
-export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quality: Quality, rnd: Rand, maxLights: number): TerrainHandle {
+export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quality: Quality, rnd: Rand, maxLights: number, cast: (m: Mesh) => void = () => {}): TerrainHandle {
+  const esc = sculpted(), lift = LIFT[level.theme];
   const own: { dispose(): void }[] = [];
   const meshes: Mesh[] = [];
   const seed = level.seed;
   const lightSpots: TerrainHandle['lightSpots'] = [];
 
   // ------------------------------------------------------------ materiais
-  const strata = strataTexture(scene, th, seed);
+  const strata = esc ? sceneryTexture(scene, `${level.theme}_face`) : strataTexture(scene, th, seed);
   const bodyMat = litMat('env_body_mat', scene, maxLights);
   bodyMat.diffuseTexture = strata;
-  if (th.glowCracks) {
+  if (esc) { const k = { vila: 0.1, bosque: 0.4, catacumbas: 0.35, dunas: 0.1, cidadela: 0.45, picos: 0.12 }[level.theme]; bodyMat.emissiveColor = new Color3(k, k, k); }
+  if (th.glowCracks && !esc) {
     const gc = glowCrackTexture(scene, th.glowCracks, seed);
     // rachaduras somadas DEPOIS da iluminação (não multiplicadas pela textura de estratos)
     bodyMat.emissiveTexture = gc; bodyMat.emissiveColor = Color3.Black(); bodyMat.useEmissiveAsIllumination = true;
     own.push(gc);
   }
-  const topTex = topTexture(scene, th, seed);
+  const topTex = esc ? sceneryTexture(scene, `${level.theme}_piso`) : topTexture(scene, th, seed);
   const topMat = litMat('env_top_mat', scene, maxLights);
   topMat.diffuseTexture = topTex;
-  if (th.top === 'neve') topMat.emissiveColor = new Color3(0.12, 0.1, 0.2);
+  if (th.top === 'neve' && !esc) topMat.emissiveColor = new Color3(0.12, 0.1, 0.2);
   const platTex = platformTexture(scene, th, seed);
   const platMat = litMat('env_plat_mat', scene, maxLights);
   platMat.diffuseTexture = platTex;
-  const brick = brickTexture(scene, th, seed, false);
+  const brick = esc ? sceneryTexture(scene, `${level.theme}_face`) : brickTexture(scene, th, seed, false);
   const wallMat = litMat('env_wall_mat', scene, maxLights);
   wallMat.diffuseTexture = brick;
   const brickC = brickTexture(scene, th, seed, true);
@@ -64,6 +67,8 @@ export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quali
 
   // ------------------------------------------------------------ chão e paredes
   const body = new Geo(), top = new Geo(), walls = new Geo(), plats = new Geo();
+  const lips = new Geo(), tufts = new Geo();   // bordas e moitas assadas
+  const topUv = esc ? 8 : 4;
   const white = new Color3(1, 1, 1);
   const lipCol = hex(th.lip);
   const lipDark = shade(lipCol, 0.7);
@@ -97,6 +102,26 @@ export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quali
     }
     return c;
   };
+  /** Borda pendente (frente e lados) e moitas de um trecho de topo. */
+  const dress = (s: Solid, a: number, b: number, y: number, left: boolean, right: boolean): void => {
+    const yt = y + 0.35, yb = y - 1.15, z = Z_FRONT - 0.05, w: [number, number, number] = [0, 0.5, -0.86];
+    lips.quad([a, yb, z], [b, yb, z], [b, yt, z], [a, yt, z], w, [[a / 8, 0], [b / 8, 0], [b / 8, 1], [a / 8, 1]], [white, white, white, white]);
+    const lado = (x: number, n: 1 | -1): void => {
+      const za = n === 1 ? Z_FRONT : Z_BACK, zb = n === 1 ? Z_BACK : Z_FRONT;
+      lips.quad([x, yb, za], [x, yb, zb], [x, yt, zb], [x, yt, za], [n * 0.86, 0.5, 0], [[za / 8, 0], [zb / 8, 0], [zb / 8, 1], [za / 8, 1]], [white, white, white, white]);
+    };
+    if (left) lado(a - 0.05, -1);
+    if (right) lado(b + 0.05, 1);
+    const r = new Rand(seed ^ Math.floor(s.x * 97 + a * 13));
+    const passo = quality === 'baixa' ? 2.6 : 1.25;
+    for (let x = a + 0.8; x < b - 0.8; x += r.range(0.4, 1.6) * passo) {
+      if (level.hazards.some((h) => x > h.x - 1 && x < h.x + h.w + 1)) continue;
+      // nunca na faixa de z em que se luta: ou na beirada da frente, ou atrás
+      const frente = r.chance(0.3), zt = frente ? r.range(-2.9, -2.2) : r.range(1.6, 9), e = (frente ? 0.55 : 0.8) * r.range(0.7, 1.25);
+      const k = Math.floor(r.next() * 4), u0 = r.chance(0.5) ? k / 4 : (k + 1) / 4, u1 = u0 === k / 4 ? (k + 1) / 4 : k / 4, c = shade(white, r.range(0.82, 1.08));
+      tufts.quad([x - 0.75 * e, y - 0.03, zt], [x + 0.75 * e, y - 0.03, zt], [x + 0.75 * e, y + 1.5 * e, zt], [x - 0.75 * e, y + 1.5 * e, zt], [0, 1, 0], [[u0, 0], [u1, 0], [u1, 1], [u0, 1]], [shade(c, 0.6), shade(c, 0.6), c, c]);
+    }
+  };
   for (const s of grounds) {
     const x0 = s.x, x1 = s.x + s.w, y1 = s.y + s.h;
     const y0 = s.y <= 0.01 ? Y_BOTTOM : s.y;
@@ -119,7 +144,11 @@ export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quali
     if (cr < y1 - 0.01) body.box(x0, cr, Z_FRONT, x1, y1, Z_BACK, 8, shade(white, kAt(y1)), shade(white, kAt(cr)), { right: true });
     // topo (somente trechos descobertos)
     for (const [a, b] of openSpans(s)) {
-      top.box(a, y1, Z_FRONT, b, y1, Z_BACK, 4, white, white, { top: true });
+      top.box(a, y1, Z_FRONT, b, y1, Z_BACK, topUv, white, white, { top: true });
+      if (esc) {
+        dress(s, a, b, y1, a === x0 && cl < y1 - 0.05, b === x1 && cr < y1 - 0.05);
+        continue;
+      }
       addLip(top, a, b, y1, Z_FRONT - 0.03, seed + Math.floor(a * 13), lipCol, lipDark, jag, tuft);
       // lábios laterais curtos (borda de degrau exposta)
       if (a === x0 && cl < y1 - 0.05) addSideLip(top, x0, y1, -1, lipCol, lipDark, jag);
@@ -127,7 +156,7 @@ export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quali
     }
   }
   for (const s of level.solids.filter((q) => q.kind === 'wall')) {
-    walls.box(s.x, s.y, Z_FRONT + 0.4, s.x + s.w, s.y + s.h, Z_WALL_BACK, 2, white, shade(white, 0.7), { front: true, left: true, right: true, top: true });
+    walls.box(s.x, s.y, Z_FRONT + 0.4, s.x + s.w, s.y + s.h, Z_WALL_BACK, esc ? 8 : 2, white, shade(white, 0.7), { front: true, left: true, right: true, top: true });
   }
   for (const s of level.solids.filter((q) => q.kind === 'platform')) {
     const zf = -1.7, zb = 1.7;
@@ -143,11 +172,38 @@ export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quali
     if (g.count === 0) return null;
     const m = g.build(name, scene); m.material = mat; freezeMesh(m); meshes.push(m); own.push(m); return m;
   };
+  const receivers0: Mesh[] = [];
   const bodyMesh = mk(body, 'env_ground_body', bodyMat);
   const topMesh = mk(top, 'env_ground_top', topMat);
   mk(walls, 'env_walls', wallMat);
-  mk(plats, 'env_platforms', platMat);
-  const receivers = [bodyMesh, topMesh].filter((m): m is Mesh => !!m);
+  const platMesh = mk(plats, 'env_platforms', platMat);
+  let morto = false;
+  if (esc) {
+    for (const [g, nome, tex] of [[lips, 'env_lip', 'borda'], [tufts, 'env_tuft', 'tufo']] as const) {
+      if (!g.count) continue;
+      const t = sceneryTexture(scene, `${level.theme}_${tex}`, false); t.hasAlpha = true;
+      const mat = litMat(nome + '_mat', scene, maxLights);
+      mat.diffuseTexture = t; mat.specularColor = Color3.Black(); mat.emissiveColor = new Color3(0.12, 0.12, 0.12); mat.backFaceCulling = false;
+      mat.alphaCutOff = 0.45; // hasAlpha + recorte: grava profundidade, não precisa ordenar
+      const m = g.build(nome, scene); m.material = mat; freezeMesh(m); own.push(m, mat, t);
+      if (nome === 'env_lip') receivers0.push(m);
+    }
+    const lista = level.solids.filter((q) => q.kind === 'platform');
+    if (lista.length) void loadScenery(scene, `${PREFIX[level.theme]}_plat`).then((p) => {
+      if (!p || morto) return;
+      const alt = 0.62, k = alt / p.size.y, buf: number[] = [], prof = 3.1 / p.size.z;
+      for (const s of lista) {
+        const n = Math.max(1, Math.round(s.w / (p.size.x * k * 1.25))), sx = s.w / n / p.size.x;
+        for (let i = 0; i < n; i++) {
+          buf.push(sx, 0, 0, 0, 0, k, 0, 0, 0, 0, prof, 0, s.x + (i + 0.5) * (s.w / n), s.y + s.h - alt, 0, 1);
+        }
+      }
+      const m = placeScenery(p, 'env_plat_sc', new Float32Array(buf), null, maxLights, lift);
+      m.receiveShadows = true; cast(m); own.push(m);
+      platMesh?.setEnabled(false);
+    });
+  }
+  const receivers = [bodyMesh, topMesh, ...receivers0].filter((m): m is Mesh => !!m);
   for (const m of meshes) if (m.name === 'env_platforms' || m.name === 'env_walls') receivers.push(m);
 
   // ------------------------------------------------------------ quebráveis (um mesh cada)
@@ -205,8 +261,20 @@ export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quali
       // superfície (levemente afundada no chão) + cascata na frente do bloco
       g.quad([h.x, y, Z_FRONT - 0.04], [h.x + h.w, y, Z_FRONT - 0.04], [h.x + h.w, y, 4], [h.x, y, 4], [0, 1, 0],
         [[h.x / 2, 0], [(h.x + h.w) / 2, 0], [(h.x + h.w) / 2, 3.5], [h.x / 2, 3.5]], [c, c, c, c]);
-      g.quad([h.x + 0.1, y - 1.3, Z_FRONT - 0.06], [h.x + h.w - 0.1, y - 1.3, Z_FRONT - 0.06], [h.x + h.w, y, Z_FRONT - 0.06], [h.x, y, Z_FRONT - 0.06], [0, 0, -1],
-        [[h.x / 2, -0.6], [(h.x + h.w) / 2, -0.6], [(h.x + h.w) / 2, 0], [h.x / 2, 0]], [new Color4(1, 1, 1, 1), new Color4(1, 1, 1, 1), c, c]);
+      // escorridos na frente: línguas de larguras e comprimentos diferentes, com ponta arredondada
+      const zf = Z_FRONT - 0.09, rr = new Rand(seed ^ Math.floor(h.x * 31));
+      for (let x = h.x; x < h.x + h.w - 0.05;) {
+        const lw = Math.min(h.x + h.w - x, rr.range(0.22, 0.6)), len = rr.range(0.45, 1.7), m = 5;
+        let ant: [number, number] | null = null;
+        for (let i = 0; i <= m; i++) {
+          const t = i / m, yy = y - len * t, f = (1 - 0.35 * t) * Math.sqrt(Math.max(0.02, 1 - t ** 6)), cx = x + lw / 2, hw = (lw / 2 + 0.02) * f, k = 1 - 0.35 * t;
+          const cc = new Color4(k, k, k, 1);
+          const l = g.vert([cx - hw, yy, zf], [0, 0, -1], [(cx - hw) / 2, -yy / 2], cc), r2 = g.vert([cx + hw, yy, zf], [0, 0, -1], [(cx + hw) / 2, -yy / 2], cc);
+          if (ant) { g.tri(l, r2, ant[1]); g.tri(l, ant[1], ant[0]); }
+          ant = [l, r2];
+        }
+        x += lw;
+      }
       lightSpots.push({ x: h.x + h.w / 2, y: h.y + 0.8, z: -1, color: light });
     }
     // sem iluminação: cor final = emissive (pulso ≤ 1) × textura
@@ -287,6 +355,7 @@ export function buildTerrain(scene: Scene, level: LevelData, th: ThemeDef, quali
       }
     },
     dispose() {
+      morto = true;
       for (const d of debris) d.m.dispose();
       debris.length = 0;
       for (const m of breakables.values()) m.dispose();

@@ -1,14 +1,16 @@
 // Ponto de entrada do cenário: monta fundo, chão, decoração, portais/baús, luzes,
 // névoa e partículas ambientais de uma fase, e devolve o EnvironmentHandle.
 import {
-  Color3, Color4, DirectionalLight, HemisphericLight, PointLight, Scene, ShadowGenerator, Vector3,
+  Color3, Color4, DirectionalLight, HemisphericLight, Mesh, PointLight, Scene, ShadowGenerator, Vector3,
 } from '../babylon';
 import type { BuildEnvironment, EnvironmentHandle } from '../contracts';
 import { buildAmbient } from './ambient';
 import { buildBackground } from './background';
+import { buildPaintedBackground } from './fundoPintado';
 import { buildInteractive } from './interactive';
 import { buildProps } from './props';
 import { buildLandmarks } from './regional';
+import { releaseScenery, sculpted } from './scenery';
 import { buildTerrain } from './terrain';
 import { THEMES } from './themes';
 import { Rand, hex, softDot } from './util';
@@ -56,10 +58,11 @@ export const buildEnvironment: BuildEnvironment = (scene: Scene, level, quality)
 
   // ---------------------------------------------------------------- sistemas
   const dot = softDot('env_dot_tex', scene, 64);
-  const bg = buildBackground(scene, level, quality, rnd);
-  const terrain = buildTerrain(scene, level, th, quality, rnd, maxLights);
-  const props = buildProps(scene, level, th, quality, rnd, maxLights);
-  const marks = buildLandmarks(scene, level, th, maxLights);
+  const cast = (m: Mesh): void => { shadow?.addShadowCaster(m, false); };
+  const bg = (sculpted() ? buildPaintedBackground : buildBackground)(scene, level, quality, rnd);
+  const terrain = buildTerrain(scene, level, th, quality, rnd, maxLights, cast);
+  const props = buildProps(scene, level, th, quality, rnd, maxLights, cast);
+  const marks = buildLandmarks(scene, level, th, maxLights, cast);
   const inter = buildInteractive(scene, level, th, quality, dot, maxLights);
   const ambient = buildAmbient(scene, th, quality, dot);
 
@@ -117,7 +120,7 @@ export const buildEnvironment: BuildEnvironment = (scene: Scene, level, quality)
     setPortalLocked(id, locked) { inter.setPortalLocked(id, locked); },
     openChest(id) { inter.openChest(id); },
     dispose() {
-      ambient.dispose(); inter.dispose(); marks.dispose(); props.dispose(); terrain.dispose(); bg.dispose();
+      ambient.dispose(); inter.dispose(); marks.dispose(); props.dispose(); terrain.dispose(); bg.dispose(); releaseScenery(scene);
       for (const p of points) p.dispose();
       shadow?.dispose(); sun.dispose(); hemi.dispose(); dot.dispose();
       scene.clearColor = prev.clear; scene.fogMode = prev.fogMode; scene.fogColor = prev.fogColor; scene.fogDensity = prev.fogDensity; scene.ambientColor = prev.ambient;
