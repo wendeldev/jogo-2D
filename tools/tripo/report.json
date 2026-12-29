@@ -500,6 +500,46 @@
       "death"
     ]
   },
+  "heroi_arqueiro": {
+    "name": "Arqueiro",
+    "tier": "hero",
+    "file": "assets/characters/hero/heroi_arqueiro.glb",
+    "kb": 194,
+    "tris": 5699,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 1.345,
+      "y": 1.8,
+      "z": 1.934
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "heroi_assassino": {
+    "name": "Assassino",
+    "tier": "hero",
+    "file": "assets/characters/hero/heroi_assassino.glb",
+    "kb": 181,
+    "tris": 5975,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 0.951,
+      "y": 1.8,
+      "z": 1.948
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
   "heroi_guerreiro": {
     "name": "Guerreiro (herói jogável)",
     "tier": "hero",
@@ -517,7 +557,28 @@
       "z": 1.124
     },
     "skinned": true,
-    "animations": []
+    "animations": [],
+    "yaw": 0
+  },
+  "heroi_mago": {
+    "name": "Mago",
+    "tier": "hero",
+    "file": "assets/characters/hero/heroi_mago.glb",
+    "kb": 177,
+    "tris": 5843,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 1.162,
+      "y": 1.8,
+      "z": 1.019
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
   },
   "javali": {
     "name": "Javali Espinhento",
@@ -607,6 +668,146 @@
     },
     "skinned": false,
     "animations": []
+  },
+  "npc_bruno": {
+    "name": "Bruno Malho",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_bruno.glb",
+    "kb": 173,
+    "tris": 4846,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.7
+    },
+    "measured": {
+      "x": 0.983,
+      "y": 1.7,
+      "z": 1.702
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_doran": {
+    "name": "Capitao Doran",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_doran.glb",
+    "kb": 205,
+    "tris": 4912,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.9
+    },
+    "measured": {
+      "x": 1.087,
+      "y": 1.9,
+      "z": 1.557
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_ilsa": {
+    "name": "Ilsa Ventura",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_ilsa.glb",
+    "kb": 190,
+    "tris": 5072,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.95
+    },
+    "measured": {
+      "x": 0.881,
+      "y": 1.95,
+      "z": 1.26
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_lia": {
+    "name": "Lia",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_lia.glb",
+    "kb": 187,
+    "tris": 4943,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.2
+    },
+    "measured": {
+      "x": 0.634,
+      "y": 1.2,
+      "z": 1.14
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_oriana": {
+    "name": "Anciã Oriana",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_oriana.glb",
+    "kb": 168,
+    "tris": 4643,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.4
+    },
+    "measured": {
+      "x": 0.845,
+      "y": 1.4,
+      "z": 1.359
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_sael": {
+    "name": "Sael, o Errante",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_sael.glb",
+    "kb": 186,
+    "tris": 5445,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.95
+    },
+    "measured": {
+      "x": 1.365,
+      "y": 1.95,
+      "z": 1.725
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_tavin": {
+    "name": "Mestre Tavin",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_tavin.glb",
+    "kb": 182,
+    "tris": 5163,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.85
+    },
+    "measured": {
+      "x": 0.903,
+      "y": 1.85,
+      "z": 1.508
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
   },
   "ossada_menor": {
     "name": "Ossada Rastejante",

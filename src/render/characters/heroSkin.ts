@@ -28,6 +28,9 @@ const MAP: [ProcKey, string][] = [
   ['hipR', '{R}_Thigh'], ['kneeR', '{R}_Calf'], ['ankleR', '{R}_Foot'],
 ];
 
+/** Abertura lateral dos braços em repouso (tangente): evita que mãos grandes entrem no tronco. */
+const ARM_OPEN = 0.22;
+
 interface Pair { p: TransformNode; t: TransformNode; o: Matrix; root: boolean }
 
 /** Recalcula a matriz de mundo de n e de todos os ancestrais até (excluindo) stop, de cima para baixo. */
@@ -102,6 +105,26 @@ export class HeroSkin {
     const side = { L: Math.sign(tL) === Math.sign(procL) ? 'L' : 'R', R: Math.sign(tL) === Math.sign(procL) ? 'R' : 'L' };
     const tName = (s: string) => s.replace('{L}', side.L).replace('{R}', side.R);
 
+    // braços: modelos chegam em pose "T"/"A"; o rig procedural repousa com os braços para baixo.
+    // Para cada segmento, R leva a direção do osso do GLB até "para baixo, levemente aberto".
+    const armFix = new Map<ProcKey, Matrix>();
+    const armLen = new Map<ProcKey, number>();
+    const armDir = (sx: number) => new Vector3(sx * ARM_OPEN, -1, 0).normalize();
+    for (const s of ['L', 'R'] as const) {
+      const [u, f, h] = ['Upperarm', 'Forearm', 'Hand'].map((n) => byName.get(`${side[s]}_${n}`));
+      if (!u || !f || !h) continue;
+      const pu = local(u), pf = local(f), ph = local(h);
+      const down = armDir(Math.sign(pu.x) || 1);
+      const fix = (a: Vector3, z: Vector3) => {
+        const q = new Quaternion();
+        Quaternion.FromUnitVectorsToRef(z.subtract(a).normalize(), down, q);
+        return Matrix.FromQuaternionToRef(q, new Matrix());
+      };
+      const rf = fix(pf, ph);
+      armFix.set(`shoulder${s}`, fix(pu, pf)); armFix.set(`elbow${s}`, rf); armFix.set(`hand${s}`, rf);
+      armLen.set(`elbow${s}`, Vector3.Distance(pu, pf)); armLen.set(`hand${s}`, Vector3.Distance(pf, ph));
+    }
+
     // juntas procedurais passam a coincidir com as do GLB (repouso)
     for (const [pk, tn] of MAP) {
       const t = byName.get(tName(tn));
@@ -109,7 +132,9 @@ export class HeroSkin {
       const p = b[pk];
       const parent = p.parent as TransformNode;
       const pInv = parent.computeWorldMatrix(true).clone().invert();
-      p.position.copyFrom(Vector3.TransformCoordinates(t.getAbsolutePosition(), pInv));
+      const len = armLen.get(pk);
+      if (len !== undefined) p.position.copyFrom(armDir(Math.sign(local(parent).x) || 1).scaleInPlace(len));
+      else p.position.copyFrom(Vector3.TransformCoordinates(t.getAbsolutePosition(), pInv));
       p.computeWorldMatrix(true);
     }
     // grip: mesmo deslocamento relativo, mas proporcional à mão do modelo
@@ -123,7 +148,9 @@ export class HeroSkin {
       if (!t) continue;
       const p = b[pk];
       const pRel = p.computeWorldMatrix(true).multiply(this.mYawInv);
-      const tRel = t.computeWorldMatrix(true).multiply(this.mYawInv);
+      let tRel = t.computeWorldMatrix(true).multiply(this.mYawInv);
+      const fix = armFix.get(pk);
+      if (fix) { tRel = tRel.multiply(fix); tRel.setTranslation(pRel.getTranslation()); }
       const o = tRel.multiply(pRel.clone().invert());
       if (!t.rotationQuaternion) t.rotationQuaternion = Quaternion.FromEulerVector(t.rotation);
       this.pairs.push({ p, t, o, root: pk === 'pelvis' });

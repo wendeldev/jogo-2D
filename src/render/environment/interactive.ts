@@ -5,6 +5,7 @@ import {
 import type { LevelData, Portal } from '../../sim/types';
 import type { Quality } from '../contracts';
 import type { ThemeDef } from './themes';
+import { PartKit, buildPortalFrame } from './regional';
 import { portalTexture } from './textures';
 import { Rand, freezeMesh, hex, litMat, paint, shade, unlitMat } from './util';
 
@@ -41,25 +42,24 @@ export function buildInteractive(scene: Scene, level: LevelData, th: ThemeDef, q
   diskMat.diffuseTexture = ptex; diskMat.useAlphaFromDiffuseTexture = true; diskMat.alphaMode = 1; // ALPHA_ADD
   disk.material = diskMat; disk.isPickable = false;
   own.push(ring, ringMat, disk, diskMat, ptex);
-  // moldura de pedra (base + dois pilares) — mesclada, iluminada
   const frameMat = litMat('env_portal_frame_mat', scene, maxLights);
-  const stone = hex(th.stone);
-  const frameParts: Mesh[] = [];
-  for (const p of portals) {
-    const b = MeshBuilder.CreateBox('p', { width: 3.4, height: 0.35, depth: 1.4 }, scene); b.position.set(p.x, p.y + 0.17, 0.4);
-    frameParts.push(paint(b, shade(stone, 0.8)));
-    for (const sx of [-1.45, 1.45]) {
-      const c = MeshBuilder.CreateBox('p', { width: 0.38, height: 2.4, depth: 0.5 }, scene); c.position.set(p.x + sx, p.y + 1.3, 0.4);
-      frameParts.push(paint(c, stone));
-      const cap = MeshBuilder.CreateBox('p', { width: 0.55, height: 0.25, depth: 0.65 }, scene); cap.position.set(p.x + sx, p.y + 2.6, 0.4);
-      frameParts.push(paint(cap, shade(stone, 0.85)));
-    }
-  }
-  let frame: Mesh | null = null;
-  if (frameParts.length) {
-    frameParts.forEach((m) => m.bakeCurrentTransformIntoVertices());
-    frame = Mesh.MergeMeshes(frameParts, true, true);
-    if (frame) { frame.name = 'env_portal_frames'; frame.material = frameMat; freezeMesh(frame); casters.push(frame); own.push(frame); }
+  // moldura própria da região (regional.ts), desenhada como instâncias
+  if (portals.length) {
+    const kit = new PartKit(scene, th, r);
+    buildPortalFrame(kit, level.theme);
+    const fm = new Float32Array(portals.length * 16);
+    portals.forEach((p, i) => Matrix.Translation(p.x, p.y, 0).copyToArray(fm, i * 16));
+    const place = (list: Mesh[], name: string, mat: typeof frameMat) => {
+      const m = list.length ? Mesh.MergeMeshes(list, true, true) : null;
+      if (!m) return null;
+      m.name = name; m.material = mat;
+      m.thinInstanceSetBuffer('matrix', fm, 16, true); m.thinInstanceRefreshBoundingInfo(false);
+      freezeMesh(m); own.push(m);
+      return m;
+    };
+    const frame = place(kit.solid, 'env_portal_frames', frameMat);
+    if (frame) casters.push(frame);
+    if (kit.glow.length) { const gm = unlitMat('env_portal_glow_mat', scene, false); own.push(gm); place(kit.glow, 'env_portal_glow', gm); }
   }
   own.push(frameMat);
 

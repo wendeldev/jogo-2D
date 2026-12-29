@@ -158,20 +158,27 @@
 
 /* mapa */
 .mp { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-.mp-tela { position: relative; flex: 1; min-height: 280px; border-radius: 12px; overflow: auto; background: radial-gradient(ellipse at 30% 40%, #2c3a28, #182018 60%, #0e120e), #182018; border: 1px solid #3a4a30; }
+.mp-tela { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: auto; background: #0f2735; border: 2px solid #8a7440; }
+.mp-mundo { position: relative; width: 100%; height: 100%; min-width: 640px; min-height: 262px; }
 .mp-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.mp-svg path { fill: none; stroke: #c8b070; stroke-width: .8; stroke-dasharray: 2 1.5; opacity: .7; vector-effect: non-scaling-stroke; stroke-width: 3px; }
-.mp-reg { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; width: 150px; background: #0c0f18dd; border: 2px solid var(--rc); border-radius: 12px; padding: 6px; }
-.mp-reg.bloq { filter: grayscale(.8); opacity: .75; }
-.mp-reg b { font-size: 12px; } .mp-reg small { font-size: 10px; color: var(--suave); } .mp-req { color: #fc8 !important; }
-.mp-ic { font-size: 24px; }
-.mp-fases { display: flex; gap: 4px; margin-top: 4px; }
-.mp-fase { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--rc); background: #1a2032; cursor: pointer; font-weight: 700; color: var(--texto); }
-.mp-fase.chefe { border-color: #ff4060; }
-.mp-fase.bloq { opacity: .35; cursor: default; }
-.mp-fase.atual, .mp-vila.atual { box-shadow: 0 0 0 3px var(--ouro); }
-.mp-vila { position: absolute; left: 4%; top: 50%; transform: translate(-30%, -50%); width: 70px; height: 70px; border-radius: 50%; border: 2px solid var(--ouro); background: #2a2010; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; color: var(--texto); }
-.mp-vila b { font-size: 10px; }
+.mp-rota { fill: none; stroke: #2a2010; stroke-width: 5px; stroke-dasharray: 2 11; stroke-linecap: round; opacity: .55; vector-effect: non-scaling-stroke; }
+.mp-rota.feita { stroke: #fff0c0; opacity: 1; }
+.mp-reg { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; width: 160px; }
+.mp-marco { display: block; width: 120px; height: 84px; filter: drop-shadow(0 3px 2px #0007); }
+.mp-reg.bloq .mp-marco { filter: grayscale(.85) brightness(.55); }
+.mp-cad { position: absolute; top: 34px; width: 32px; height: 32px; }
+.mp-reg b { margin-top: -4px; padding: 1px 8px; border-radius: 6px; background: #17120cdd; color: #fff3d6; font-size: 12.5px; line-height: 1.35; white-space: nowrap; }
+.mp-reg small { font-size: 11px; color: #fff3d6; text-shadow: 0 1px 2px #000, 0 0 3px #000; } .mp-reg.fim small { color: #b8ff9a; font-weight: 700; }
+.mp-reg .mp-req { max-width: 150px; color: #ffe0a0; line-height: 1.15; }
+.mp-fases { display: flex; gap: 5px; margin-top: 2px; }
+.mp-fase { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--rc); background: #1a1712; cursor: pointer; font-weight: 700; font-size: 16px; color: #fff3d6; }
+.mp-fase svg { width: 24px; height: 24px; }
+.mp-fase.chefe { border-radius: 12px; border-color: #ff5a6a; color: #ffd8d0; }
+.mp-fase.bloq { border-style: dashed; border-color: #8a8272; color: #8a8272; background: #1a1712b0; cursor: default; }
+.mp-fase.atual, .mp-vila.atual { box-shadow: 0 0 0 3px var(--ouro), 0 0 14px 4px #ffd87088; }
+.mp-vila { position: absolute; transform: translate(-50%, -50%); padding: 0 4px 4px; border: 0; border-radius: 12px; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: #fff3d6; }
+.mp-vila.atual { background: #ffd87030; }
+.mp-vila b { margin-top: -4px; padding: 1px 8px; border-radius: 6px; background: #17120cdd; font-size: 12.5px; }
 .mp-rodape { flex: 0 0 auto !important; margin: 6px 0 0; }
 
 /* NPC */
@@ -232,7 +239,7 @@
   .pc { grid-template-columns: 1fr; overflow-y: auto; } .pc-esq, .pc-dir { overflow: visible; }
   .pz-grade { grid-template-columns: 1fr; }
   .mn-abas-p em { display: none; }
-  .mp-tela { min-width: 0; } .mp-reg { width: 118px; } .mp-fase { width: 36px; height: 36px; }
+  .mp-tela { min-width: 0; }
 }
 @media (max-height: 460px) {
   .mn-janela { height: 100%; border-radius: 10px; }
@@ -248,6 +255,7 @@
   .lj-venda { grid-template-columns: 1fr 240px; grid-template-rows: 1fr; } .lj-det { max-height: none; }
   .np { grid-template-columns: 120px 1fr; grid-template-rows: 1fr; } .np-perfil { flex-direction: column; }
   .pc { grid-template-columns: 1fr 1fr; }
-  .mp-reg { width: 108px; padding: 3px; } .mp-ic { font-size: 18px; }
+  .mp-reg { width: 150px; } .mp-marco { width: 80px; height: 56px; } .mp-cad { top: 18px; width: 28px; height: 28px; }
+  .mp-reg b, .mp-vila b { font-size: 11.5px; } .mp-reg small { font-size: 10.5px; line-height: 1.15; }
   .mn-grande { min-height: 44px; }
 }

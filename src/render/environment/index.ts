@@ -8,6 +8,7 @@ import { buildAmbient } from './ambient';
 import { buildBackground } from './background';
 import { buildInteractive } from './interactive';
 import { buildProps } from './props';
+import { buildLandmarks } from './regional';
 import { buildTerrain } from './terrain';
 import { THEMES } from './themes';
 import { Rand, hex, softDot } from './util';
@@ -58,6 +59,7 @@ export const buildEnvironment: BuildEnvironment = (scene: Scene, level, quality)
   const bg = buildBackground(scene, level, quality, rnd);
   const terrain = buildTerrain(scene, level, th, quality, rnd, maxLights);
   const props = buildProps(scene, level, th, quality, rnd, maxLights);
+  const marks = buildLandmarks(scene, level, th, maxLights);
   const inter = buildInteractive(scene, level, th, quality, dot, maxLights);
   const ambient = buildAmbient(scene, th, quality, dot);
 
@@ -115,7 +117,7 @@ export const buildEnvironment: BuildEnvironment = (scene: Scene, level, quality)
     setPortalLocked(id, locked) { inter.setPortalLocked(id, locked); },
     openChest(id) { inter.openChest(id); },
     dispose() {
-      ambient.dispose(); inter.dispose(); props.dispose(); terrain.dispose(); bg.dispose();
+      ambient.dispose(); inter.dispose(); marks.dispose(); props.dispose(); terrain.dispose(); bg.dispose();
       for (const p of points) p.dispose();
       shadow?.dispose(); sun.dispose(); hemi.dispose(); dot.dispose();
       scene.clearColor = prev.clear; scene.fogMode = prev.fogMode; scene.fogColor = prev.fogColor; scene.fogDensity = prev.fogDensity; scene.ambientColor = prev.ambient;

@@ -7,6 +7,7 @@ import {
 import type { DecorItem, LevelData } from '../../sim/types';
 import type { Quality } from '../contracts';
 import type { ThemeDef } from './themes';
+import { PartKit, buildRegional, landmarkSpots } from './regional';
 import { Rand, freezeMesh, hex, litMat, mix, paint, shade, unlitMat } from './util';
 
 type DecorType = DecorItem['type'];
@@ -38,7 +39,10 @@ export function buildProps(scene: Scene, level: LevelData, th: ThemeDef, quality
 
   // agrupa decorações por protótipo
   const groups = new Map<string, { type: DecorType; gv: number; items: DecorItem[] }>();
+  const marks = landmarkSpots(level);
   for (const d0 of level.decor) {
+    // objeto alto não tapa o rosto do marco da região
+    if (TALL.has(d0.type) && marks.some(([x]) => Math.abs(d0.x - x) < 4.2)) continue;
     const d = { ...d0 };
     if (d.z < 0 && TALL.has(d.type)) d.z = 1.2 - d.z;     // empurra para trás do plano
     if (d.z < 0) d.z = Math.max(d.z, -2.6);               // primeiro plano sobre o bloco de chão
@@ -52,7 +56,9 @@ export function buildProps(scene: Scene, level: LevelData, th: ThemeDef, quality
   const tmp = new Matrix();
   for (const [key, g] of groups) {
     const r = new Rand(level.seed ^ (key.length * 7919) ^ g.gv);
-    const parts = buildProto(scene, g.type, g.gv, th, r, level.theme === 'picos');
+    const kit = new PartKit(scene, th, r);
+    const lights = buildRegional(kit, level.theme, g.type, g.gv);
+    const parts: ProtoParts = lights ? { solid: kit.solid, glow: kit.glow, flame: [], lights } : buildProto(scene, g.type, g.gv, th, r, level.theme === 'picos');
     const mats = new Float32Array(g.items.length * 16);
     const cols = new Float32Array(g.items.length * 4);
     g.items.forEach((d, k) => {
