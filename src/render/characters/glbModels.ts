@@ -14,6 +14,7 @@ import { CHARACTER_MODELS, type CharacterModelInfo } from './modelManifest';
 /** Prefixo dos arquivos (o jogo roda em ./; páginas em dev/ usam ../). */
 let base = './';
 export function setCharacterModelBase(b: string): void { base = b; }
+export const modelBase = (): string => base;
 
 let registered = false;
 function ensureLoader(): void {
@@ -40,6 +41,16 @@ function ensureLoader(): void {
 let enabled = typeof location === 'undefined' || new URLSearchParams(location.search).get('glb') !== '0';
 export function setCharacterModelsEnabled(v: boolean): void { enabled = v; }
 
+export function glbEnabled(): boolean { return enabled; }
+
+/** Carrega um GLB qualquer (peças de cenário). null se falhar. */
+export function loadGlb(scene: Scene, url: string): Promise<AssetContainer | null> {
+  ensureLoader();
+  return LoadAssetContainerAsync(url, scene, { pluginExtension: '.glb', pluginOptions: { gltf: { useSRGBBuffers: false } } }).catch((err) => {
+    if (!scene.isDisposed) console.warn(`[glb] falha ao carregar ${url}`, err);
+    return null;
+  });
+}
 
 const cache = new Map<string, Promise<AssetContainer | null>>();
 const ready = new Map<string, AssetContainer>();

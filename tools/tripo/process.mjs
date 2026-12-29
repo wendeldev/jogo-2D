@@ -1,5 +1,5 @@
 // Pós-processa um GLB exportado do Tripo para o jogo.
-// Uso: node tools/tripo/process.mjs <id> <arquivo_bruto.glb> [--tex 1024] [--anims idle,walk,...]
+// Uso: node tools/tripo/process.mjs <id> <arquivo_bruto.glb> [--tex 1024] [--anims idle,walk,...] [--hold R|L]
 //  --anims: nomes dos clipes na ordem em que foram passados ao export do Tripo
 //  - mantém EXT_meshopt_compression (o decodificador vai junto do jogo em public/vendor, sem CDN)
 //  - reamostra animações (remove quadros redundantes), converte texturas para WebP no tamanho pedido
@@ -56,6 +56,58 @@ function invAffine(m) {
   const t = mul3(r, [m[12], m[13], m[14]]);
   r[12] = -t[0]; r[13] = -t[1]; r[14] = -t[2];
   return r;
+}
+// --hold R|L (personagem com arma comprida modelada na mão):
+//  1. a arma (peça solta da malha, quase tão alta quanto o corpo) fica 100% presa ao osso da mão; o rig automático
+//     distribui os pesos entre dedos e pés e a haste se parte ao andar;
+//  2. fora do ataque e da morte o braço fica na pose em que o modelo foi esculpido (arma em pé), senão a ponta entra no chão.
+const holdArg = rest.indexOf('--hold');
+if (holdArg >= 0) {
+  const side = rest[holdArg + 1];
+  const joints = root.listSkins()[0].listJoints(), ibm = root.listSkins()[0].getInverseBindMatrices();
+  const hand = joints.findIndex((j) => j.getName() === `${side}_Hand`);
+  let moved = 0;
+  for (const prim of root.listMeshes()[0].listPrimitives()) {
+    const P = prim.getAttribute('POSITION'), I = prim.getAttribute('JOINTS_0'), W = prim.getAttribute('WEIGHTS_0'), X = prim.getIndices();
+    const ids = new Map(), par = [], of = [];
+    const find = (x) => (par[x] === x ? x : (par[x] = find(par[x])));
+    for (let i = 0; i < P.getCount(); i++) { // une vértices por posição (as costuras de UV duplicam vértices)
+      const k = P.getElement(i, []).map((v) => v.toFixed(4)).join();
+      if (!ids.has(k)) { ids.set(k, par.length); par.push(par.length); }
+      of.push(ids.get(k));
+    }
+    for (let k = 0; k < X.getCount(); k += 3) for (const q of [1, 2]) par[find(of[X.getScalar(k + q)])] = find(of[X.getScalar(k)]);
+    const parts = new Map();
+    of.forEach((v, i) => { const c = find(v); if (!parts.has(c)) parts.set(c, []); parts.get(c).push(i); });
+    const body = [...parts.values()].sort((a, b) => b.length - a.length)[0];
+    for (const vs of parts.values()) {
+      const ys = vs.map((i) => P.getElement(i, [])[1]);
+      if (vs === body || Math.max(...ys) - Math.min(...ys) < h0 * 0.6) continue;
+      for (const i of vs) { I.setElement(i, [hand, 0, 0, 0]); W.setElement(i, [1, 0, 0, 0]); moved++; }
+    }
+  }
+  const bindRot = (node) => { // rotação local na pose de bind = IBM(pai) · IBM(osso)⁻¹
+    const at = (n) => ibm.getElement(joints.indexOf(n), []);
+    const A = at(node.getParentNode()), B = invAffine(at(node)), m = [];
+    for (let j = 0; j < 3; j++) { const c = [0, 1, 2].map((i) => A[i] * B[j * 4] + A[4 + i] * B[j * 4 + 1] + A[8 + i] * B[j * 4 + 2]); const l = Math.hypot(...c); m.push(c.map((v) => v / l)); }
+    const [[a, b, c], [d, e, f], [g, h, i]] = m; // colunas
+    const q = [Math.sqrt(Math.max(0, 1 + a - e - i)) / 2, Math.sqrt(Math.max(0, 1 - a + e - i)) / 2, Math.sqrt(Math.max(0, 1 - a - e + i)) / 2, Math.sqrt(Math.max(0, 1 + a + e + i)) / 2];
+    if (q[3] > 1e-3) return [Math.sign(f - h || 1) * q[0], Math.sign(g - c || 1) * q[1], Math.sign(b - d || 1) * q[2], q[3]];
+    return q;
+  };
+  const re = new RegExp(`^${side}_(Clavicle|Upperarm|Forearm|Hand)$`);
+  let n = 0;
+  for (const a of root.listAnimations()) {
+    if (['attack', 'death'].includes(a.getName())) continue;
+    for (const ch of a.listChannels()) {
+      const t = ch.getTargetNode();
+      if (ch.getTargetPath() !== 'rotation' || !t || !re.test(t.getName())) continue;
+      const smp = ch.getSampler(), out = smp.getOutput().clone(), q = bindRot(t);
+      out.setNormalized(false).setArray(new Float32Array(out.getCount() * 4).map((_, i) => q[i % 4]));
+      smp.setOutput(out); n++;
+    }
+  }
+  console.log(`hold ${side}: ${moved} vértices da arma, ${n} canais`);
 }
 // quadrúpedes/insetos não têm "Hip": nesse caso vale o primeiro osso do esqueleto que tenha translação animada.
 const rootJoints = new Set(root.listSkins().map((sk) => sk.listJoints()[0]).filter(Boolean));

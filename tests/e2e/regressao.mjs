@@ -70,6 +70,8 @@ async function render() {
   const conta = () => page.evaluate(async () => {
     const g = window.__game; const s = window.__renderer.scene;
     for (const f of ['bosque_1', 'catacumbas_1', 'vila']) { g.enterLevel(f); await new Promise((r) => setTimeout(r, 900)); }
+    // as peças do cenário chegam depois da fase: conta só quando a cena para de mudar
+    for (let igual = 0, ant = -1, i = 0; igual < 5 && i < 40; i++) { const n = s.meshes.length + s.textures.length; igual = n === ant ? igual + 1 : 0; ant = n; await new Promise((r) => setTimeout(r, 300)); }
     return { malhas: s.meshes.length, materiais: s.materials.length, texturas: s.textures.length, geometrias: s.geometries.length, nos: s.transformNodes.length, anims: s.animationGroups.length, esqueletos: s.skeletons.length, luzes: s.lights.length, particulas: s.particleSystems.length };
   });
   await conta(); const a = await conta(); await conta(); await conta(); const b = await conta();

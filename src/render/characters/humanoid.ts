@@ -254,13 +254,14 @@ class Humanoid implements HumanoidRig {
   private lastFlash = -1;
   private lastVis = -1;
   private castHex = '';
+  private npcId?: string;
   /** Visual GLB do herói (por classe), dirigido por este rig. null = só o boneco procedural. */
   private skin: HeroSkin | null = null;
   private bodyMeshes: AbstractMesh[] = [];
   /** Chamado quando as malhas visíveis mudam (para registrar sombras). */
   onMeshesChanged?: (meshes: AbstractMesh[]) => void;
 
-  constructor(private scene: Scene, look: HumanoidLook, opts: { classId?: ClassId; npc?: boolean; scale?: number } = {}) {
+  constructor(private scene: Scene, look: HumanoidLook, opts: { classId?: ClassId; npc?: boolean; npcId?: string; scale?: number } = {}) {
     this.k = new Kit(scene, `hum${Math.floor(Math.random() * 1e6)}`);
     this.root = this.k.node(null, 'root');
     const built = buildBody(this.k, look, opts.classId, !!opts.npc);
@@ -289,8 +290,9 @@ class Humanoid implements HumanoidRig {
     });
     Object.assign(this.cur, this.tgt);
     this.apply();
-    // modelo 3D próprio da classe (só o herói; NPCs ficam procedurais)
-    const skinId = !opts.npc && opts.classId ? HERO_MODELS[opts.classId] : undefined;
+    this.npcId = opts.npcId;
+    // modelo 3D próprio da classe ou do NPC (o boneco procedural é a reserva se o GLB falhar)
+    const skinId = opts.npcId ? `npc_${opts.npcId}` : !opts.npc && opts.classId ? HERO_MODELS[opts.classId] : undefined;
     if (skinId) {
       this.skin = new HeroSkin(scene, this.b, skinId, this.k.prefix, (sk) => {
         this.refreshVisibility();
@@ -397,6 +399,7 @@ class Humanoid implements HumanoidRig {
         t.by += Math.sin(time * 2.2 + 0.6) * 0.008;
         t.aLz -= breath * 0.03; t.aRz += breath * 0.03;
         t.hx = -breath * 0.02;
+        if (this.npcId) NPC_IDLE[this.npcId]?.(t, time);
         break;
       }
       case 'walk':
@@ -815,7 +818,57 @@ class Humanoid implements HumanoidRig {
 
 const WHITE = new Color3(1, 1, 1);
 
+/** Pulso suave 0→1→0 que acontece uma vez a cada `period` segundos e dura `dur`. */
+const beat = (time: number, period: number, dur: number, off = 0): number => {
+  const x = ((time + off) % period) / dur;
+  return x < 1 ? Math.sin(x * PI) ** 2 : 0;
+};
+
+/** Atuação parada de cada NPC: postura e um gesto próprio, somados à respiração. */
+const NPC_IDLE: Record<string, (t: Pose, time: number) => void> = {
+  // ferreiro: curvado, braços pesados; de tempos em tempos bate o punho na palma
+  bruno: (t, time) => {
+    const k = beat(time, 5.5, 1.6); const hit = Math.max(0, Math.sin(time * 9)) * k;
+    t.sx += 0.2; t.hx -= 0.12; t.aLz = -0.3; t.aRz = 0.3;
+    t.aLx = -0.7 * k; t.eL = -0.35 - 0.95 * k; t.aRx = -0.9 * k + hit * 0.25; t.eR = -0.35 - 1.0 * k + hit * 0.45;
+  },
+  // mercadora: balança com o peso da loja nas costas e acena chamando freguês
+  ilsa: (t, time) => {
+    const k = beat(time, 6, 2.2);
+    t.sx += 0.1; t.sz += Math.sin(time * 1.6) * 0.05; t.aLx = -0.35; t.eL = -1.2;
+    t.aRx = -2.3 * k; t.aRz = 0.1 + 0.45 * k; t.eR = -0.3 - (0.35 + 0.3 * Math.sin(time * 11)) * k; t.hy = 0.2 * k;
+  },
+  // anciã: mãos juntas, cabeça baixa, escuta o chão
+  oriana: (t, time) => {
+    const k = beat(time, 7, 3);
+    t.sx += 0.22 + 0.12 * k; t.hx += 0.1 + 0.15 * k; t.aLx = -0.5; t.aRx = -0.5; t.eL = -1.15; t.eR = -1.15; t.aLz = 0.2; t.aRz = -0.2;
+    t.sz += Math.sin(time * 0.9) * 0.03;
+  },
+  // mestre: braços para trás, imóvel; às vezes ergue a guarda e volta
+  tavin: (t, time) => {
+    const k = smooth(beat(time, 8, 2));
+    t.sx -= 0.06; t.aLx = lerp(0.55, -1.0, k); t.aRx = lerp(0.55, -0.75, k); t.eL = lerp(-0.5, -1.3, k); t.eR = lerp(-0.5, -1.7, k); t.by -= 0.08 * k; t.kL += 0.25 * k; t.kR += 0.25 * k; t.lLx -= 0.2 * k; t.lRx += 0.15 * k;
+  },
+  // capitão: sentinela de peito aberto que vigia os dois lados
+  doran: (t, time) => {
+    t.sx -= 0.04; t.aLz = -0.32; t.aRz = 0.32; t.eL = -0.35; t.eR = -0.35; t.lLz = -0.08; t.lRz = 0.08;
+    t.hy = Math.sin(time * 0.7) > 0 ? 0.45 : -0.45;
+  },
+  // menina: na ponta dos pés, mão na testa, procurando o gato
+  lia: (t, time) => {
+    const k = beat(time, 4.5, 2.4);
+    t.aRx = -1.9 * k; t.eR = -0.2 - 1.75 * k; t.sx += 0.14 * k; t.hy = Math.sin(time * 2.4) * 0.5 * k; t.by += Math.abs(Math.sin(time * 5)) * 0.035 * (1 - k); t.aLz = -0.35;
+  },
+  // errante: quase não respira; ergue o rosto devagar para o céu
+  sael: (t, time) => {
+    const k = beat(time, 9, 4.5);
+    t.sx += 0.08 - 0.16 * k; t.hx -= 0.42 * k; t.aLx = -0.15; t.aRx = -0.15 - 0.5 * k; t.eR = -0.3 - 0.5 * k; t.sz += Math.sin(time * 0.6) * 0.03;
+  },
+};
+
 /** Modelo GLB de cada classe do herói (id em modelManifest). Classes sem entrada usam o boneco procedural. */
-const HERO_MODELS: Partial<Record<ClassId, string>> = { guerreiro: 'heroi_guerreiro' };
+const HERO_MODELS: Partial<Record<ClassId, string>> = {
+  guerreiro: 'heroi_guerreiro', mago: 'heroi_mago', arqueiro: 'heroi_arqueiro', assassino: 'heroi_assassino',
+};
 
 export const createHumanoid: CreateHumanoid = (scene, look, opts) => new Humanoid(scene, look, opts);

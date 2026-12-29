@@ -108,7 +108,8 @@ export class GameRenderer {
     for (const [id, locked] of Object.entries(w.portalsLocked)) this.env.setPortalLocked(id, locked);
     for (const n of level.npcs) {
       const def = NPCS[n.npc];
-      const rig = createHumanoid(this.scene, { skin: def.look.skin, hair: def.look.hair, cloth: def.look.cloth, accent: '#c9a24a', hat: def.look.hat }, { npc: true });
+      const rig = createHumanoid(this.scene, { skin: def.look.skin, hair: def.look.hair, cloth: def.look.cloth, accent: '#c9a24a', hat: def.look.hat }, { npc: true, npcId: def.id });
+      (rig as HumanoidRig & { onMeshesChanged?: (m: AbstractMesh[]) => void }).onMeshesChanged = (m) => this.addShadow(m);
       rig.root.position.set(n.x, n.y, 0.6);
       this.addShadow(rig.meshes());
       this.npcRigs.push({ rig, x: n.x, y: n.y, facing: -1, t: Math.random() * 5 });

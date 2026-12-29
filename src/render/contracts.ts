@@ -47,7 +47,7 @@ export interface MonsterRig {
   dispose(): void;
 }
 
-export type CreateHumanoid = (scene: Scene, look: HumanoidLook, opts?: { classId?: ClassId; npc?: boolean; scale?: number }) => HumanoidRig;
+export type CreateHumanoid = (scene: Scene, look: HumanoidLook, opts?: { classId?: ClassId; npc?: boolean; npcId?: string; scale?: number }) => HumanoidRig;
 export type CreateMonster = (scene: Scene, def: EnemyDef, elite: boolean) => MonsterRig;
 
 export interface EnvironmentHandle {

@@ -54,3 +54,28 @@ próximo passo é pausar as animações de inimigos fora da tela. Os GLB somam ~
 
 ## Animações pausadas fora da tela (28/12/2026)
 Feito. Medição e limites em `docs/BUGS.md` (seção Desempenho).
+
+## Heróis, NPCs, cenário regional e 7 inimigos refeitos (29/12/2026)
+Mesma máquina, builds seguidos, qualidade média, 3 s por fase (SwiftShader; poucas amostras, trate a CPU como estimativa):
+
+| Fase | Draw calls antes → depois | CPU render() (ms) antes → depois |
+|---|---|---|
+| vila | 120 → 68 | 7.72 → 10.24 |
+| bosque_1 | 56 → 58 | 6.66 → 7.27 |
+| cidadela_1 | 90 → 95 | 10.14 → 10.72 |
+| picos_chefe | 75 → 79 | 11.57 → 11.13 |
+
+A vila cai quase pela metade porque cada NPC virou uma malha só; em troca, os esqueletos de NPC custam CPU ali.
+"Antes" = branch `claude/project-thread-khycj3`.
+
+## Cenário esculpido (29/12/2026)
+Mesma máquina, builds seguidos, qualidade média, 6 s por fase (SwiftShader, sem GPU; só serve para comparar):
+
+| Fase | Draw calls antes → depois | CPU render() (ms) | Quadro (ms, rasterização por software) |
+|---|---|---|---|
+| vila | 70 → 58 | 10,67 → 10,92 | 168 → 179 |
+| bosque_1 | 59 → 55 | 7,07 → 7,78 | 193 → 191 |
+| cidadela_1 | 86 → 82 | 9,17 → 9,31 | 181 → 206 |
+
+O fundo inteiro custa 4 draw calls (céu + 3 camadas). O pacote ganha cerca de 6 MB. As peças são descartadas ao trocar de fase.
+"Antes" = commit `b836e9b`. Falta medir em Android real.

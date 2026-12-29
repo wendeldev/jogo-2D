@@ -7,6 +7,8 @@ import {
 import type { DecorItem, LevelData } from '../../sim/types';
 import type { Quality } from '../contracts';
 import type { ThemeDef } from './themes';
+import { PartKit, buildRegional, landmarkSpots } from './regional';
+import { LIFT, loadScenery, placeScenery, sceneryTexture, sculpted } from './scenery';
 import { Rand, freezeMesh, hex, litMat, mix, paint, shade, unlitMat } from './util';
 
 type DecorType = DecorItem['type'];
@@ -20,12 +22,23 @@ export interface PropsHandle {
   dispose(): void;
 }
 
+/** Peça esculpida que substitui o objeto procedural: arquivo, escala, giro máximo, z mínimo, distância mínima entre iguais e luz. */
+interface Troca { id: string; k: number; giro?: number; z?: number; min?: number; luz?: { y: number; color: string } }
+const PECAS: Record<string, Troca> = {
+  'vila:casa': { id: 'vila_casa', k: 0.95, giro: 0.2 }, 'vila:arvore': { id: 'vila_arvore', k: 0.92 }, 'vila:pinheiro': { id: 'vila_arvore', k: 0.75 }, 'vila:rocha': { id: 'vila_rocha', k: 0.62 }, 'vila:poste': { id: 'vila_poste', k: 1, giro: 0.3, luz: { y: 2.6, color: '#ffc46a' } }, 'vila:torre': { id: 'vila_moinho', k: 0.72, giro: 0, z: 15 },
+  'bosque:arvore': { id: 'bosque_arvore', k: 0.75 }, 'bosque:pinheiro': { id: 'bosque_arvore', k: 0.55 }, 'bosque:ruina': { id: 'bosque_ruina', k: 0.95, giro: 0.25 }, 'bosque:rocha': { id: 'bosque_rocha', k: 0.65 },
+  'catacumbas:estatua': { id: 'cata_estatua', k: 0.95, giro: 0.3, luz: { y: 2.1, color: '#6ff0d0' } }, 'catacumbas:rocha': { id: 'cata_rocha', k: 0.75 },
+  'dunas:estatua': { id: 'dunas_colosso', k: 0.34, giro: 0.5 }, 'dunas:rocha': { id: 'dunas_rocha', k: 0.65 },
+  'cidadela:rocha': { id: 'cida_rocha', k: 0.75 }, 'cidadela:tocha': { id: 'cida_forja', k: 0.7, giro: 0.2, luz: { y: 2.1, color: '#ff7a2a' } }, 'cidadela:torre': { id: 'cida_torre', k: 0.6, giro: 0.35, z: 7, min: 16 },
+  'picos:cristal': { id: 'picos_cristal', k: 0.55, luz: { y: 1.2, color: '#9fe8ff' } }, 'picos:ruina': { id: 'picos_rocha', k: 1.25 }, 'picos:rocha': { id: 'picos_rocha', k: 0.75 },
+};
 /** Tipos altos não ficam na frente do plano de jogo (não podem tapar a ação). */
 const TALL: ReadonlySet<DecorType> = new Set<DecorType>(['arvore', 'pinheiro', 'casa', 'torre', 'coluna', 'obelisco', 'estatua', 'ruina', 'poste', 'tocha', 'cacto']);
 /** Quantas variantes geométricas cada tipo tem (o resto da variação vem de tinta/escala). */
 const GEO_VARIANTS: Partial<Record<DecorType, number>> = { arvore: 2, casa: 2, coluna: 2, lapide: 2, ruina: 2, cogumelo: 2, rocha: 2 };
 
-export function buildProps(scene: Scene, level: LevelData, th: ThemeDef, quality: Quality, rnd: Rand, maxLights: number): PropsHandle {
+export function buildProps(scene: Scene, level: LevelData, th: ThemeDef, quality: Quality, rnd: Rand, maxLights: number, cast: (m: Mesh) => void = () => {}): PropsHandle {
+  let morto = false;
   const own: { dispose(): void }[] = [];
   const casters: Mesh[] = [];
   const lightSpots: PropsHandle['lightSpots'] = [];
@@ -34,11 +47,18 @@ export function buildProps(scene: Scene, level: LevelData, th: ThemeDef, quality
   const glowMat = unlitMat('env_glow_mat', scene, false);
   const flameMat = unlitMat('env_flame_mat', scene, false);
   flameMat.backFaceCulling = false;
+  if (sculpted()) { // relevo pintado sobre as peças procedurais que restam: nada de cor chapada
+    const t = sceneryTexture(scene, `${level.theme}_relevo`); decorMat.diffuseTexture = t; t.level = 1.3; own.push(t);
+    decorMat.emissiveColor = new Color3(0.1, 0.1, 0.1);
+  }
   own.push(decorMat, glowMat, flameMat);
 
   // agrupa decorações por protótipo
   const groups = new Map<string, { type: DecorType; gv: number; items: DecorItem[] }>();
+  const marks = landmarkSpots(level);
   for (const d0 of level.decor) {
+    // objeto alto não tapa o rosto do marco da região
+    if (TALL.has(d0.type) && marks.some(([x]) => Math.abs(d0.x - x) < 4.2)) continue;
     const d = { ...d0 };
     if (d.z < 0 && TALL.has(d.type)) d.z = 1.2 - d.z;     // empurra para trás do plano
     if (d.z < 0) d.z = Math.max(d.z, -2.6);               // primeiro plano sobre o bloco de chão
@@ -50,9 +70,33 @@ export function buildProps(scene: Scene, level: LevelData, th: ThemeDef, quality
   }
 
   const tmp = new Matrix();
+  if (sculpted()) for (const [key, g] of [...groups]) {
+    const t = PECAS[`${level.theme}:${g.type}`]; if (!t) continue;
+    groups.delete(key);
+    // variantes do mesmo tipo dividem a peça: um grupo só por tipo
+    const junto = [...groups.entries()].find(([k]) => k.startsWith(g.type + ':'));
+    if (junto) { junto[1].items.push(...g.items); continue; }
+    if (t.min) { let ult = -99; g.items = g.items.filter((d) => { const ok = d.x - ult > t.min! && !marks.some(([x]) => Math.abs(d.x - x) < t.min! * 0.8); if (ok) ult = d.x; return ok; }); if (!g.items.length) continue; }
+    const mats = new Float32Array(g.items.length * 16), cols = new Float32Array(g.items.length * 4);
+    g.items.forEach((d, i) => {
+      const jit = new Rand(Math.floor(d.x * 1000) ^ level.seed), e = d.s * t.k * jit.range(0.92, 1.08), giro = t.giro ?? 0.7;
+      const z = Math.max(d.z, t.z ?? -9), y = d.y - 0.06 - (z > 10 ? 1.2 : 0);
+      Matrix.ComposeToRef(new Vector3(e, e, e), Quaternion.FromEulerAngles(0, jit.range(-giro, giro), 0), new Vector3(d.x, y, z), tmp);
+      tmp.copyToArray(mats, i * 16);
+      const c = 0.92 + jit.next() * 0.14; cols.set([c, c, c, 1], i * 4);
+      if (t.luz) lightSpots.push({ x: d.x, y: d.y + t.luz.y * d.s, z, color: hex(t.luz.color) });
+    });
+    void loadScenery(scene, t.id).then((p) => {
+      if (!p || morto) return;
+      const m = placeScenery(p, `env_decor_${key}_sc`, mats, cols, maxLights, LIFT[level.theme]);
+      m.receiveShadows = false; cast(m); own.push(m);
+    });
+  }
   for (const [key, g] of groups) {
     const r = new Rand(level.seed ^ (key.length * 7919) ^ g.gv);
-    const parts = buildProto(scene, g.type, g.gv, th, r, level.theme === 'picos');
+    const kit = new PartKit(scene, th, r);
+    const lights = buildRegional(kit, level.theme, g.type, g.gv);
+    const parts: ProtoParts = lights ? { solid: kit.solid, glow: kit.glow, flame: [], lights } : buildProto(scene, g.type, g.gv, th, r, level.theme === 'picos');
     const mats = new Float32Array(g.items.length * 16);
     const cols = new Float32Array(g.items.length * 4);
     g.items.forEach((d, k) => {
@@ -99,7 +143,7 @@ export function buildProps(scene: Scene, level: LevelData, th: ThemeDef, quality
       const f = 1 + 0.12 * Math.sin(t * 13) + 0.08 * Math.sin(t * 21.7 + 1.3);
       flameMat.emissiveColor.set(f, f, f);
     },
-    dispose() { for (const o of own.reverse()) o.dispose(); },
+    dispose() { morto = true; for (const o of own.reverse()) o.dispose(); },
   };
 }
 
@@ -183,8 +227,11 @@ function buildProto(scene: Scene, type: DecorType, gv: number, th: ThemeDef, r: 
       S(box(w + 0.3, 0.18, 0.12), shade(wood, 0.7), [0, 2.2, -d / 2 - 0.12]);
       // empena triangular voltada para a câmera + telhado de duas águas (cumeeira em z)
       const gable = MeshBuilder.CreateDisc('p', { radius: 1, tessellation: 3, sideOrientation: Mesh.DOUBLESIDE }, scene);
-      S(gable, plaster, [0, 4.0 + 0.5, -d / 2 - 0.1], [0, 0, Math.PI / 2], [1.2, (w + 0.2) / 1.732, 1]);
-      const half = w / 2 + 0.5, pitch = 0.62, rl = half / Math.cos(pitch);
+      const half = w / 2 + 0.5, pitch = 0.62;
+      // a empena vai até a cumeeira: sem isso sobra um vão por onde se vê o céu
+      const gh = Math.tan(pitch) * half;
+      S(gable, plaster, [0, 3.95 + gh / 3, -d / 2 - 0.1], [0, 0, Math.PI / 2], [gh / 1.5, (w + 0.2) / 1.732, 1]);
+      const rl = half / Math.cos(pitch);
       S(box(rl, 0.2, d + 1.0), roof, [-half / 2, 4.0 + Math.tan(pitch) * half / 2, 0], [0, 0, pitch], [1, 1, 1], 0.15);
       S(box(rl, 0.2, d + 1.0), shade(roof, 0.85), [half / 2, 4.0 + Math.tan(pitch) * half / 2, 0], [0, 0, -pitch], [1, 1, 1], 0.15);
       S(box(0.6, 1.6, 0.6), shade(stone, 0.8), [w * 0.28, 5.4, 0.6]);

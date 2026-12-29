@@ -12,12 +12,14 @@ import {
 } from '@babylonjs/core';
 import { createHumanoid, createMonster } from '../src/render/characters';
 import type { HumanoidRig, MonsterRig, PoseInput } from '../src/render/contracts';
+import { setCharacterModelBase } from '../src/render/characters/glbModels';
 import { CLASSES } from '../src/data/classes';
 import { ITEMS } from '../src/data/items';
 import { ENEMY_LIST } from '../src/data/enemies';
 import { NPCS } from '../src/data/npcs';
 import type { ActorState, ClassId, EquipSlot } from '../src/sim/types';
 
+setCharacterModelBase('../');
 const q = new URLSearchParams(location.search);
 const view = q.get('view') ?? 'players';
 const fixedState = q.get('state') as ActorState | null;
@@ -133,7 +135,7 @@ if (view === 'players') {
 } else if (view === 'npcs') {
   const list = Object.values(NPCS);
   list.forEach((n, i) => {
-    const rig = createHumanoid(scene, { ...n.look, accent: '#c9a24a' }, { npc: true });
+    const rig = createHumanoid(scene, { ...n.look, accent: '#c9a24a' }, { npc: true, npcId: n.id });
     const x = -4.8 + i * 1.6;
     rig.root.position.set(x, 0, 0);
     actors.push({ kind: 'h', rig, weapon: null, x, label: n.id });

@@ -1,6 +1,8 @@
 // Bancada do cenário: ?level=bosque_1&q=media&x=40 [&auto=1 percorre a fase] [&acts=1 abre baús/quebra/destranca]
 // Setas ←/→ movem a câmera. Expõe window.__env com estatísticas (draw calls, meshes ativas).
 import { Engine, Scene, UniversalCamera, Vector3, MeshBuilder, StandardMaterial, Color3, SceneInstrumentation } from '@babylonjs/core';
+import { setCharacterModelBase } from '../src/render/characters/glbModels';
+setCharacterModelBase('../');
 import { generateLevel } from '../src/sim/levelgen';
 import { buildEnvironment } from '../src/render/environment';
 import type { Quality } from '../src/render/contracts';

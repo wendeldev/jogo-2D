@@ -1,6 +1,6 @@
 // Wrapper comum dos monstros: escala pela hitbox, virar (3/4), telegraph (tremor + brilho),
 // fases de chefe, elite (maior + aura), piscar de dano, morte (tombar ou dissolver).
-import { Color3, Vector3 } from '../babylon';
+import { Color3, Matrix, MeshBuilder, Quaternion, Vector3 } from '../babylon';
 import type { AbstractMesh, Mesh, Scene, StandardMaterial, TransformNode } from '../babylon';
 import type { EnemyDef } from '../../sim/types';
 import type { CreateMonster, MonsterRig } from '../contracts';
@@ -49,6 +49,9 @@ class Monster implements MonsterRig {
   private clip: AnimationGroup | null = null;
   private clipKey = '';
   private disposed = false;
+  /** Fragmentos de energia que orbitam o chefe: 3 na 2ª fase, 6 na 3ª, 9 na 4ª (1 draw call). */
+  private shards: Mesh | null = null;
+  private shardPhase = 0;
   /** Chamado quando as malhas visíveis mudam (troca procedural -> GLB), para sombras. */
   onMeshesChanged?: (meshes: AbstractMesh[]) => void;
 
@@ -258,6 +261,12 @@ class Monster implements MonsterRig {
       lerp(this.glowBase.g, 0.55, tint * 0.4) * glowI,
       lerp(this.glowBase.b, 0.5, tint * 0.3) * glowI,
     );
+    if (this.def.ai === 'boss' && ph !== this.shardPhase) this.setShards(ph);
+    if (this.shards) {
+      this.shards.rotation.y = this.t * (0.8 + ph * 0.35);
+      this.shards.position.y = this.def.h * 0.62 + Math.sin(this.t * 1.7) * 0.12;
+      this.shards.visibility = fade * (1 - dead);
+    }
     if (this.aura.length && this.auraMat) {
       this.aura[0].rotation.y = this.t * 1.5;
       this.aura[1].rotation.y = -this.t * 2.2;
@@ -295,6 +304,25 @@ class Monster implements MonsterRig {
     }
   }
 
+  /** Mudança visível de fase: o GLB não tem os materiais de brilho do corpo procedural. */
+  private setShards(phase: number): void {
+    this.shardPhase = phase;
+    this.shards?.dispose();
+    this.shards = null;
+    const n = Math.min(9, phase * 3);
+    if (n <= 0) return;
+    const m = MeshBuilder.CreatePolyhedron(`${this.k.prefix}_shards`, { type: 1, size: 0.13 }, this.root.getScene());
+    m.material = this.mats.glow; m.isPickable = false; m.parent = this.root;
+    const buf = new Float32Array(n * 16);
+    const r = this.def.w * 0.62 + 0.5;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * PI * 2, s = 1 + (i % 3) * 0.35;
+      Matrix.Compose(new Vector3(s * 0.7, s * 1.9, s * 0.7), Quaternion.FromEulerAngles(0.2, a, 0.25), new Vector3(Math.cos(a) * r, ((i % 3) - 1) * this.def.h * 0.2, Math.sin(a) * r)).copyToArray(buf, i * 16);
+    }
+    m.thinInstanceSetBuffer('matrix', buf, 16, true);
+    this.shards = m;
+  }
+
   private visibleMeshes(): AbstractMesh[] {
     if (this.glb) return this.glb.meshes;
     return this.k.meshes.filter((m) => !this.aura.includes(m as Mesh));
@@ -313,6 +341,7 @@ class Monster implements MonsterRig {
   dispose(): void {
     this.disposed = true;
     this.clip?.stop();
+    this.shards?.dispose();
     this.glb?.dispose();
     this.k.dispose();
     this.mats.eye.dispose();

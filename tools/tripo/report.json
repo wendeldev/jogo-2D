@@ -213,17 +213,17 @@
     "name": "Turbilhão Vivo",
     "tier": "normal",
     "file": "assets/characters/normal/elemental_vento.glb",
-    "kb": 292,
-    "tris": 6613,
+    "kb": 157,
+    "tris": 5942,
     "texture": 1024,
     "target": {
       "w": 1.1,
       "h": 2
     },
     "measured": {
-      "x": 1.031,
+      "x": 1.969,
       "y": 2,
-      "z": 1.846
+      "z": 1.887
     },
     "skinned": false,
     "animations": []
@@ -254,22 +254,20 @@
     "name": "Escorpião das Dunas",
     "tier": "normal",
     "file": "assets/characters/normal/escorpiao.glb",
-    "kb": 367,
-    "tris": 6338,
+    "kb": 169,
+    "tris": 6071,
     "texture": 1024,
     "target": {
       "w": 1.7,
       "h": 1
     },
     "measured": {
-      "x": 1.098,
+      "x": 1.168,
       "y": 1,
-      "z": 1.064
+      "z": 0.857
     },
-    "skinned": true,
-    "animations": [
-      "walk"
-    ]
+    "skinned": false,
+    "animations": []
   },
   "espectro_vela": {
     "name": "Velador Espectral",
@@ -322,17 +320,17 @@
     "name": "Lanceiro",
     "tier": "normal",
     "file": "assets/characters/normal/esq_lanceiro.glb",
-    "kb": 696,
-    "tris": 6406,
+    "kb": 553,
+    "tris": 5938,
     "texture": 1024,
     "target": {
       "w": 1,
       "h": 1.8
     },
     "measured": {
-      "x": 1.314,
+      "x": 1.07,
       "y": 1.8,
-      "z": 1.814
+      "z": 1.387
     },
     "skinned": true,
     "animations": [
@@ -344,8 +342,7 @@
       "cast",
       "hurt",
       "death"
-    ],
-    "yaw": 2.6704
+    ]
   },
   "fada_sombria": {
     "name": "Fada do Crepúsculo",
@@ -379,17 +376,17 @@
     "name": "Lamentador",
     "tier": "normal",
     "file": "assets/characters/normal/fantasma.glb",
-    "kb": 211,
-    "tris": 5148,
+    "kb": 101,
+    "tris": 5506,
     "texture": 1024,
     "target": {
       "w": 1,
       "h": 1.4
     },
     "measured": {
-      "x": 0.965,
+      "x": 1.032,
       "y": 1.4,
-      "z": 1.11
+      "z": 1.036
     },
     "skinned": false,
     "animations": []
@@ -426,17 +423,17 @@
     "name": "Golem de Quartzo",
     "tier": "normal",
     "file": "assets/characters/normal/golem_cristal.glb",
-    "kb": 541,
-    "tris": 6082,
+    "kb": 579,
+    "tris": 5722,
     "texture": 1024,
     "target": {
       "w": 1.6,
       "h": 2.2
     },
     "measured": {
-      "x": 0.846,
+      "x": 1.681,
       "y": 2.2,
-      "z": 2.457
+      "z": 2.446
     },
     "skinned": true,
     "animations": [
@@ -500,6 +497,46 @@
       "death"
     ]
   },
+  "heroi_arqueiro": {
+    "name": "Arqueiro",
+    "tier": "hero",
+    "file": "assets/characters/hero/heroi_arqueiro.glb",
+    "kb": 194,
+    "tris": 5699,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 1.345,
+      "y": 1.8,
+      "z": 1.934
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "heroi_assassino": {
+    "name": "Assassino",
+    "tier": "hero",
+    "file": "assets/characters/hero/heroi_assassino.glb",
+    "kb": 181,
+    "tris": 5975,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 0.951,
+      "y": 1.8,
+      "z": 1.948
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
   "heroi_guerreiro": {
     "name": "Guerreiro (herói jogável)",
     "tier": "hero",
@@ -517,7 +554,28 @@
       "z": 1.124
     },
     "skinned": true,
-    "animations": []
+    "animations": [],
+    "yaw": 0
+  },
+  "heroi_mago": {
+    "name": "Mago",
+    "tier": "hero",
+    "file": "assets/characters/hero/heroi_mago.glb",
+    "kb": 177,
+    "tris": 5843,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.8
+    },
+    "measured": {
+      "x": 1.162,
+      "y": 1.8,
+      "z": 1.019
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
   },
   "javali": {
     "name": "Javali Espinhento",
@@ -565,17 +623,17 @@
     "name": "Embalsamado",
     "tier": "normal",
     "file": "assets/characters/normal/mumia.glb",
-    "kb": 704,
-    "tris": 6380,
+    "kb": 570,
+    "tris": 5676,
     "texture": 1024,
     "target": {
       "w": 1,
       "h": 1.9
     },
     "measured": {
-      "x": 0.771,
+      "x": 0.758,
       "y": 1.9,
-      "z": 1.276
+      "z": 1.829
     },
     "skinned": true,
     "animations": [
@@ -608,21 +666,161 @@
     "skinned": false,
     "animations": []
   },
+  "npc_bruno": {
+    "name": "Bruno Malho",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_bruno.glb",
+    "kb": 173,
+    "tris": 4846,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.7
+    },
+    "measured": {
+      "x": 0.983,
+      "y": 1.7,
+      "z": 1.702
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_doran": {
+    "name": "Capitao Doran",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_doran.glb",
+    "kb": 205,
+    "tris": 4912,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.9
+    },
+    "measured": {
+      "x": 1.087,
+      "y": 1.9,
+      "z": 1.557
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_ilsa": {
+    "name": "Ilsa Ventura",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_ilsa.glb",
+    "kb": 190,
+    "tris": 5072,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.95
+    },
+    "measured": {
+      "x": 0.881,
+      "y": 1.95,
+      "z": 1.26
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_lia": {
+    "name": "Lia",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_lia.glb",
+    "kb": 187,
+    "tris": 4943,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.2
+    },
+    "measured": {
+      "x": 0.634,
+      "y": 1.2,
+      "z": 1.14
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_oriana": {
+    "name": "Anciã Oriana",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_oriana.glb",
+    "kb": 155,
+    "tris": 5062,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.4
+    },
+    "measured": {
+      "x": 0.983,
+      "y": 1.4,
+      "z": 1.185
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_sael": {
+    "name": "Sael, o Errante",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_sael.glb",
+    "kb": 186,
+    "tris": 5445,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.95
+    },
+    "measured": {
+      "x": 1.365,
+      "y": 1.95,
+      "z": 1.725
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
+  "npc_tavin": {
+    "name": "Mestre Tavin",
+    "tier": "npc",
+    "file": "assets/characters/npc/npc_tavin.glb",
+    "kb": 182,
+    "tris": 5163,
+    "texture": 1024,
+    "target": {
+      "w": 0.8,
+      "h": 1.85
+    },
+    "measured": {
+      "x": 0.903,
+      "y": 1.85,
+      "z": 1.508
+    },
+    "skinned": true,
+    "animations": [],
+    "yaw": 1.5707963
+  },
   "ossada_menor": {
     "name": "Ossada Rastejante",
     "tier": "normal",
     "file": "assets/characters/normal/ossada_menor.glb",
-    "kb": 698,
-    "tris": 6486,
+    "kb": 542,
+    "tris": 5591,
     "texture": 1024,
     "target": {
       "w": 0.9,
       "h": 1.3
     },
     "measured": {
-      "x": 1.585,
+      "x": 0.961,
       "y": 1.3,
-      "z": 0.671
+      "z": 1.238
     },
     "skinned": true,
     "animations": [
@@ -634,8 +832,7 @@
       "cast",
       "hurt",
       "death"
-    ],
-    "yaw": 1.3265
+    ]
   },
   "rainha_ataduras": {
     "name": "Nefer-Sa",
