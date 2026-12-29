@@ -61,6 +61,7 @@ export class Enemy extends Actor {
   attack: EnemyAttack | null = null;
   cooldowns: Record<string, number> = {};
   homeX: number;
+  homeY: number;       // altura de patrulha dos voadores
   patrolDir: 1 | -1 = 1;
   phase = 0;
   telegraph = 0;
@@ -76,7 +77,7 @@ export class Enemy extends Actor {
   constructor(def: EnemyDef, body: Body, stats: Stats, elite: boolean) {
     super('enemy', body, stats, elite && def.rank === 'normal' ? `${def.name} Feroz` : def.name);
     this.def = def; this.elite = elite; this.isBoss = def.rank === 'chefe' || def.rank === 'lendario' || def.rank === 'subchefe';
-    this.homeX = body.x; this.kbResist = def.kbResist ?? 0; this.level = def.level;
+    this.homeX = body.x; this.homeY = body.y; this.kbResist = def.kbResist ?? 0; this.level = def.level;
   }
 }
 

@@ -5,14 +5,14 @@ import { ENEMIES } from '../data/enemies';
 import { ITEMS, RARITY_INFO, SHOPS } from '../data/items';
 import { NPCS } from '../data/npcs';
 import { QUESTS } from '../data/quests';
-import { REGIONS, REGION_BY_ID, stageIds } from '../data/regions';
+import { REGIONS, REGION_BY_ID, allStageIds, stageIds } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import type { Enemy } from './actor';
-import { addItem, buyPrice, canEquip, baseOf, countItem, createItem, itemMods, itemName, newInventory, randomEquipBase, removeByBase, removeItem, rollRarity, sellPrice, tryReforge, tryUpgrade, type Inventory } from './items';
+import { MAX_UPGRADE, addItem, buyPrice, canEquip, baseOf, countItem, createItem, itemMods, itemName, newInventory, newUid, randomEquipBase, removeItem, rollRarity, sellPrice, tryReforge, tryUpgrade, type Inventory } from './items';
 import { generateLevel } from './levelgen';
 import { makeBody } from './physics';
 import { PlayerActor, PlayerController, emptyInput, type InputState } from './player';
-import { gainXp, levelAttributes, xpToNext } from './progression';
+import { MAX_LEVEL, gainXp, levelAttributes, xpToNext } from './progression';
 import { QuestLog } from './quests';
 import { addMods, deriveStats, statusMods } from './stats';
 import type { Attributes, AttrKey, ClassId, EquipSlot, ItemInstance, LevelData, QuestState, Rarity, StatMods } from './types';
@@ -109,7 +109,7 @@ export class Game implements WorldHooks {
 
   /** Recalcula atributos do ator (após equipar, subir de nível, buffs...). */
   refreshStats(): void {
-    if (!this.player) return;
+    if (!this.player || this.player.dead) return;
     const old = this.player.stats;
     const s = this.computeStats();
     const hpFrac = this.player.hp / old.maxHp;
@@ -144,6 +144,8 @@ export class Game implements WorldHooks {
     if (level.isTown) { this.player.hp = stats.maxHp; this.player.res = this.cls.resource.regen < 0 ? 0 : stats.maxRes; }
     this.world.player = this.player;
     this.ctrl = new PlayerController(this.player);
+    // botões ainda segurados não contam como um novo toque na fase nova
+    this.ctrl.prev = { ...this.input, skills: [...this.input.skills] };
     this.ctrl.ranks = this.data.skills; this.ctrl.hotbar = this.data.hotbar;
     this.ctrl.onPotion = () => this.quickPotion();
     this.ctrl.onInteract = () => this.interact();
@@ -173,13 +175,20 @@ export class Game implements WorldHooks {
     if (this.paused) return;
     this.data.stats.playtime += dt;
     this.data.flags[`visit:${this.data.levelId}`] = true;
-    const stBefore = this.player.statuses.length;
+    const stBefore = this.statusKey();
     this.world.update(dt, (d) => this.ctrl.update(this.world, this.input, d));
-    if (this.player.statuses.length !== stBefore || this.player.statuses.some((s) => s.time < 0.05)) this.refreshStats();
+    if (this.statusKey() !== stBefore) this.refreshStats();
     if (this.player.dead) {
       this.respawnTimer += dt;
       if (this.respawnTimer > 2.5) this.respawn();
     }
+  }
+
+  /** Assinatura dos efeitos ativos: muda quando um entra, sai ou é renovado com outra força. */
+  private statusKey(): string {
+    let k = '';
+    for (const s of this.player.statuses) if (s.id !== 'barreira') k += `${s.id}:${s.power};`;
+    return k;
   }
 
   private respawn(): void {
@@ -187,8 +196,7 @@ export class Game implements WorldHooks {
     const lost = Math.floor(this.data.inv.gold * 0.1);
     this.data.inv.gold -= lost;
     this.data.stats.deaths++;
-    const inBoss = this.levelData.boss;
-    const target = inBoss ? this.data.levelId : this.data.levelId;
+    const target = this.data.levelId;
     this.player = undefined as unknown as PlayerActor;
     this.enterLevel(target);
     this.player.hp = this.player.stats.maxHp * 0.6;
@@ -239,12 +247,17 @@ export class Game implements WorldHooks {
     if (b.kind === 'equip') return this.equip(uid);
     if (b.kind !== 'consumivel' || !b.use) return false;
     const p = this.player; const u = b.use;
+    if (p.dead) return false;
     switch (u.type) {
       case 'heal': if (p.hp >= p.stats.maxHp) return false; p.hp = Math.min(p.stats.maxHp, p.hp + u.amount + p.stats.maxHp * (u.pct ?? 0)); this.events.emit({ type: 'fx', name: 'heal', x: p.body.x, y: p.body.y }); break;
-      case 'restore': p.res = Math.min(p.stats.maxRes, p.res + u.amount + p.stats.maxRes * (u.pct ?? 0)); this.events.emit({ type: 'fx', name: 'buff', x: p.body.x, y: p.body.y, color: this.cls.resource.color }); break;
+      case 'restore': if (p.res >= p.stats.maxRes) return false; p.res = Math.min(p.stats.maxRes, p.res + u.amount + p.stats.maxRes * (u.pct ?? 0)); this.events.emit({ type: 'fx', name: 'buff', x: p.body.x, y: p.body.y, color: this.cls.resource.color }); break;
       case 'status': p.addStatus(u.status, u.time, u.power); this.refreshStats(); this.events.emit({ type: 'fx', name: 'buff', x: p.body.x, y: p.body.y }); break;
-      case 'cleanse': p.statuses = p.statuses.filter((s) => !['queimadura', 'veneno', 'sangramento', 'lentidao', 'fraqueza', 'atordoado', 'congelado'].includes(s.id)); this.refreshStats(); break;
-      case 'return': if (this.world.bossActive) { this.events.emit({ type: 'toast', text: 'Não é possível fugir agora!', kind: 'warn' }); return false; } removeItem(this.data.inv, uid, 1); this.enterLevel('vila'); this.events.emit({ type: 'sfx', name: 'portal' }); return true;
+      case 'cleanse': {
+        const rest = p.statuses.filter((s) => !['queimadura', 'veneno', 'sangramento', 'lentidao', 'fraqueza', 'atordoado', 'congelado'].includes(s.id));
+        if (rest.length === p.statuses.length) return false;
+        p.statuses = rest; this.refreshStats(); break;
+      }
+      case 'return': if (this.levelData.isTown) return false; if (this.world.bossActive) { this.events.emit({ type: 'toast', text: 'Não é possível fugir agora!', kind: 'warn' }); return false; } removeItem(this.data.inv, uid, 1); this.enterLevel('vila'); this.events.emit({ type: 'sfx', name: 'portal' }); return true;
     }
     removeItem(this.data.inv, uid, 1);
     this.events.emit({ type: 'sfx', name: 'potion' });
@@ -357,14 +370,19 @@ export class Game implements WorldHooks {
   upgrade(uid: string): { ok: boolean; success?: boolean; reason?: string } {
     const it = this.findItem(uid); if (!it) return { ok: false, reason: 'Item não encontrado' };
     const r = tryUpgrade(this.data.inv, it, this.rng);
-    if (r.ok) { this.events.emit({ type: 'sfx', name: r.success ? 'forge' : 'ui_error' }); this.refreshStats(); this.save(); }
+    if (r.ok) { this.events.emit({ type: 'sfx', name: r.success ? 'forge' : 'ui_error' }); this.materialsSpent(); }
     return r;
   }
   reforge(uid: string): { ok: boolean; reason?: string } {
     const it = this.findItem(uid); if (!it) return { ok: false, reason: 'Item não encontrado' };
     const r = tryReforge(this.data.inv, it, this.rng);
-    if (r.ok) { this.events.emit({ type: 'sfx', name: 'forge' }); this.refreshStats(); }
+    if (r.ok) { this.events.emit({ type: 'sfx', name: 'forge' }); this.materialsSpent(); }
     return r;
+  }
+  private materialsSpent(): void {
+    this.refreshStats();
+    for (const q of this.quests.refreshCollect(this.data.inv)) this.questChanged(q);
+    this.save();
   }
 
   // ------------------------------------------------------------ missões
@@ -374,7 +392,7 @@ export class Game implements WorldHooks {
     return ok;
   }
   turnInQuest(id: string): boolean {
-    const q = this.quests.complete(id, (b, n) => removeByBase(this.data.inv, b, n));
+    const q = this.quests.complete(id, this.data.inv);
     if (!q) return false;
     this.data.inv.gold += q.reward.gold;
     this.data.skillPoints += q.reward.skillPoints ?? 0;
@@ -483,23 +501,66 @@ export function loadGame(slot = currentSlot): PlayerData | null {
   if (!storage) return null;
   try {
     const raw = storage.getItem(SLOT_KEY(slot)); if (!raw) return null;
-    return migrate(JSON.parse(raw));
+    try { return migrate(JSON.parse(raw)); } catch {
+      // o espaço vai aparecer vazio: guarda uma cópia para não perder o que ainda der para recuperar
+      storage.setItem(`${SLOT_KEY(slot)}.corrompido`, raw);
+      return null;
+    }
   } catch { return null; }
 }
 export function deleteSave(slot: number): void { storage?.removeItem(SLOT_KEY(slot)); }
 export function listSaves(): ({ name: string; classId: ClassId; level: number; savedAt: number } | null)[] {
   return [0, 1, 2].map((i) => { const d = loadGame(i) as (PlayerData & { savedAt?: number }) | null; return d ? { name: d.name, classId: d.classId, level: d.level, savedAt: d.savedAt ?? 0 } : null; });
 }
-/** Migração de versões antigas do save (preparado para o futuro). */
+const num = (v: unknown, def: number, min = 0, max = Number.MAX_SAFE_INTEGER): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : def;
+const obj = <T extends object>(v: unknown): Partial<T> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Partial<T> : {});
+
+/** Migração e reparo do save: completa campos ausentes e troca valores inválidos, preservando o resto. */
 export function migrate(d: PlayerData): PlayerData {
-  if (!d || typeof d !== 'object' || !CLASSES[d.classId]) throw new Error('save inválido');
+  if (!d || typeof d !== 'object' || !Object.hasOwn(CLASSES, d.classId)) throw new Error('save inválido');
+  const cls = CLASSES[d.classId];
   d.version ??= 1;
-  d.settings ??= { quality: 'media', music: 0.6, sfx: 0.8, showFps: false };
-  d.hotbar ??= [null, null, null, null, null];
-  d.stats ??= { kills: 0, deaths: 0, playtime: 0, bosses: [], secrets: 0, chests: 0 };
-  // remove itens com bases que não existem mais
-  d.inv.items = d.inv.items.filter((i) => ITEMS[i.baseId]);
-  for (const s of EQUIP_SLOTS) if (d.equip[s] && !ITEMS[d.equip[s]!.baseId]) delete d.equip[s];
+  d.name = typeof d.name === 'string' && d.name ? d.name.slice(0, 16) : cls.name;
+  d.level = Math.floor(num(d.level, 1, 1, MAX_LEVEL));
+  d.xp = num(d.xp, 0); d.attrPoints = Math.floor(num(d.attrPoints, 0)); d.skillPoints = Math.floor(num(d.skillPoints, 0));
+  const st = obj<PlayerData['settings']>(d.settings);
+  d.settings = {
+    quality: st.quality === 'baixa' || st.quality === 'alta' ? st.quality : 'media',
+    music: num(st.music, 0.6, 0, 1), sfx: num(st.sfx, 0.8, 0, 1), showFps: !!st.showFps,
+  };
+  const al = obj<Attributes>(d.alloc);
+  d.alloc = { forca: num(al.forca, 0), defesa: num(al.defesa, 0), vitalidade: num(al.vitalidade, 0), velocidade: num(al.velocidade, 0), intelecto: num(al.intelecto, 0) };
+  const ss = obj<PlayerData['stats']>(d.stats);
+  d.stats = { kills: num(ss.kills, 0), deaths: num(ss.deaths, 0), playtime: num(ss.playtime, 0), bosses: Array.isArray(ss.bosses) ? ss.bosses : [], secrets: num(ss.secrets, 0), chests: num(ss.chests, 0) };
+  d.flags = obj<PlayerData['flags']>(d.flags) as PlayerData['flags'];
+  // habilidades e atalhos que não existem mais (ou de outra classe)
+  const sk: Record<string, number> = {};
+  for (const [id, r] of Object.entries(obj<Record<string, number>>(d.skills))) if (cls.skills.includes(id)) sk[id] = Math.floor(num(r, 0, 0, SKILLS[id].maxRank));
+  d.skills = sk;
+  const hb: unknown[] = Array.isArray(d.hotbar) ? d.hotbar : [];
+  d.hotbar = [0, 1, 2, 3, 4].map((i) => { const id = hb[i]; return typeof id === 'string' && sk[id] > 0 ? id : null; });
+  // itens com base inexistente ou campos quebrados
+  const item = (i: ItemInstance | undefined | null): i is ItemInstance => {
+    if (!i || typeof i !== 'object' || !Object.hasOwn(ITEMS, i.baseId)) return false;
+    i.uid = typeof i.uid === 'string' && /^\w+$/.test(i.uid) ? i.uid : newUid();
+    i.qty = Math.floor(num(i.qty, 1, 1)); i.upgrade = Math.floor(num(i.upgrade, 0, 0, MAX_UPGRADE)); i.level = num(i.level, ITEMS[i.baseId].level, 1);
+    if (!Object.hasOwn(RARITY_INFO, i.rarity)) i.rarity = 'comum';
+    i.affixes = obj<StatMods>(i.affixes);
+    return true;
+  };
+  const inv = obj<Inventory>(d.inv);
+  d.inv = { items: (Array.isArray(inv.items) ? inv.items : []).filter(item), capacity: num(inv.capacity, newInventory().capacity, 1), gold: Math.floor(num(inv.gold, 0)) };
+  d.equip = obj<PlayerData['equip']>(d.equip);
+  for (const k of Object.keys(d.equip) as EquipSlot[]) if (!EQUIP_SLOTS.includes(k) || !item(d.equip[k])) delete d.equip[k];
+  // missões removidas do jogo ou com outro número de objetivos
+  const qs = obj<Record<string, QuestState>>(d.quests); d.quests = {};
+  for (const [id, q] of Object.entries(qs)) {
+    if (!q || !Object.hasOwn(QUESTS, id)) continue;
+    const pr: unknown[] = Array.isArray(q.progress) ? q.progress : [];
+    d.quests[id] = { id, status: q.status === 'pronta' || q.status === 'concluida' ? q.status : 'ativa', progress: QUESTS[id].objectives.map((_, i) => num(pr[i], 0)) };
+  }
+  if (d.levelId !== 'vila' && !allStageIds().includes(d.levelId)) d.levelId = 'vila';
   return d;
 }
 

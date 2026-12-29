@@ -83,6 +83,13 @@ function heightAt(segs: { x0: number; x1: number; h: number }[], x: number): num
   return -1; // sobre lacuna
 }
 
+/** Afasta x da borda de um abismo, para o inimigo não nascer caindo (e morrer sozinho). */
+function firmX(b: Builder, x: number): number {
+  const M = 1.6;
+  for (const h of b.hazards) if (h.kind === 'abismo' && x > h.x - M && x < h.x + h.w + M) return x < h.x + h.w / 2 ? h.x - M : h.x + h.w + M;
+  return x;
+}
+
 function scatterDecor(b: Builder, segs: { x0: number; x1: number; h: number }[], width: number, density: number) {
   const types = DECOR_BY_THEME[b.theme];
   for (let x = 2; x < width - 2; x += b.rng.range(1.5, 5) / density) {
@@ -108,8 +115,9 @@ function generateStage(region: RegionDef, id: string, stage: number): LevelData 
     addSolid(b, { kind: 'platform', oneWay: true, x, y: py, w: pw, h: 0.4 });
     if (b.rng.chance(0.35)) {
       const px2 = x + b.rng.range(-1, pw - 2);
-      addSolid(b, { kind: 'platform', oneWay: true, x: px2, y: py + b.rng.range(2.4, 3), w: b.rng.range(2.5, 4.5), h: 0.4 });
-      if (b.rng.chance(0.4)) b.chests.push({ x: px2 + 1.2, y: py + 2.8 + 0.4, tier: 1, id: `${id}_c${b.chests.length}` });
+      const py2 = py + b.rng.range(2.4, 3);
+      addSolid(b, { kind: 'platform', oneWay: true, x: px2, y: py2, w: b.rng.range(2.5, 4.5), h: 0.4 });
+      if (b.rng.chance(0.4)) b.chests.push({ x: px2 + 1.2, y: py2 + 0.4, tier: 1, id: `${id}_c${b.chests.length}` });
     }
   }
 
@@ -148,14 +156,14 @@ function generateStage(region: RegionDef, id: string, stage: number): LevelData 
     const gx = 22 + g * ((width - 40) / groups) + b.rng.range(-2, 2);
     const n = b.rng.int(1, 2 + Math.min(2, stage));
     for (let k = 0; k < n; k++) {
-      const x = gx + k * 1.8; const h = heightAt(segs, x);
+      const x = firmX(b, gx + k * 1.8);
       const def = b.rng.weighted(region.pool, (p) => p.weight).enemy;
-      b.spawns.push({ enemy: def, x, y: h < 0 ? 8 : h + 0.1, group: g });
+      b.spawns.push({ enemy: def, x, y: heightAt(segs, x) + 0.1, group: g });
     }
   }
   // elite perto do fim
-  const ex = width * 0.82; const eh = heightAt(segs, ex);
-  b.spawns.push({ enemy: b.rng.pick(region.elites), x: ex, y: eh < 0 ? 8 : eh, elite: true, group: groups });
+  const ex = firmX(b, width * 0.82);
+  b.spawns.push({ enemy: b.rng.pick(region.elites), x: ex, y: heightAt(segs, ex), elite: true, group: groups });
 
   scatterDecor(b, segs, width, 1);
   const startH = segs[0].h; const endH = segs[segs.length - 1].h;

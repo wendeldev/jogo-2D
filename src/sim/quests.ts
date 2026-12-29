@@ -1,7 +1,7 @@
 import { QUESTS, QUEST_LIST } from '../data/quests';
 import { ENEMIES } from '../data/enemies';
 import type { QuestDef, QuestState } from './types';
-import { countItem, type Inventory } from './items';
+import { countItem, removeByBase, type Inventory } from './items';
 
 /** Registro de missões do jogador. Totalmente orientado a dados (data/quests.ts). */
 export class QuestLog {
@@ -84,11 +84,12 @@ export class QuestLog {
     return changed;
   }
 
-  /** Conclui (o chamador aplica as recompensas). Remove itens de coleta. */
-  complete(id: string, removeItem: (baseId: string, qty: number) => void): QuestDef | null {
+  /** Conclui (o chamador aplica as recompensas). Confere e remove os itens de coleta. */
+  complete(id: string, inv: Inventory): QuestDef | null {
+    this.refreshCollect(inv); // os itens podem ter sido gastos depois de a missão ficar pronta
     const s = this.states[id]; if (!s || s.status !== 'pronta') return null;
     const q = QUESTS[id];
-    for (const o of q.objectives) if (o.type === 'collect') removeItem(o.item, o.count);
+    for (const o of q.objectives) if (o.type === 'collect') removeByBase(inv, o.item, o.count);
     s.status = 'concluida';
     return q;
   }

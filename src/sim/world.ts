@@ -223,6 +223,9 @@ export class World {
   private updateStrikes(dt: number): void {
     for (const s of this.strikes) {
       if (s.follow) {
+        // golpe preso ao dono acaba com ele: morto ou com a investida interrompida não fere mais
+        const o = s.follow.actor;
+        if (o.dead || (o instanceof Enemy && o.ai !== 'charging')) { s.time = 0; continue; }
         const f = s.follow; const fx = f.actor.body.x + f.ox * f.actor.facing; const fy = f.actor.body.y + f.oy;
         if (s.shape === 'rect') { s.x = fx - s.w / 2; s.y = fy; } else { s.x = fx; s.y = fy; }
       }
@@ -281,7 +284,7 @@ export class World {
     t.hp -= dmg;
     t.flash = 1;
     const attacker = this.actorById(spec.attackerId);
-    if (attacker && spec.lifesteal) attacker.hp = Math.min(attacker.stats.maxHp, attacker.hp + dmg * spec.lifesteal);
+    if (attacker && !attacker.dead && spec.lifesteal) attacker.hp = Math.min(attacker.stats.maxHp, attacker.hp + dmg * spec.lifesteal);
     this.events.emit({ type: 'hit', targetId: t.id, attackerId: spec.attackerId, damage: dmg, crit, x: t.body.x, y: t.body.y + t.body.h * 0.7, element: spec.element, blocked: blocking, team: t.team });
     this.events.emit({ type: 'fx', name: blocking ? 'block' : crit ? 'hit_crit' : elementFx(spec.element), x: t.body.x - dir * t.body.w * 0.3, y: t.body.y + t.body.h * 0.6, dir });
     this.events.emit({ type: 'sfx', name: blocking ? 'block' : crit ? 'hit_crit' : 'hit' });
@@ -433,6 +436,7 @@ export class World {
     const p = this.player; if (p.dead) return;
     const b = p.body;
     if (b.onGround) this.lastSafe = { x: b.x, y: b.y };
+    else if (b.y < -3) { b.x = this.lastSafe.x; b.y = this.lastSafe.y + 0.05; b.vx = 0; b.vy = 0; } // fora do mapa
     this.hazardTick -= dt;
     for (const h of this.level.hazards) {
       if (h.kind === 'abismo') {
