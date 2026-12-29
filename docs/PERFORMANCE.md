@@ -51,3 +51,6 @@ carregados por fase, só para os inimigos dela.
 Com 24 dos 29 modelos animados por esqueleto, o mesmo `npm run bench` mediu **83–150 draw calls** (sem mudança) e CPU de
 `render()` de **5–7 ms** (antes 2,9–4,2 ms com modelos estáticos), sem erros. O custo extra é a avaliação das animações;
 próximo passo é pausar as animações de inimigos fora da tela. Os GLB somam ~16 MB e continuam carregados por fase.
+
+## Animações pausadas fora da tela (28/12/2026)
+Feito. Medição e limites em `docs/BUGS.md` (seção Desempenho).
